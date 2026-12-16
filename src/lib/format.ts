@@ -2,10 +2,18 @@ import type { Currency } from '../../shared/limits';
 import type { EventDetails } from '../../shared/schemas';
 import type { Locale } from '../i18n';
 
-const intlLocale = (locale: Locale) => (locale === 'lt' ? 'lt-LT' : 'en-GB');
+/*
+ * Dates and times always use Lithuanian conventions: year-month-day and the 24-hour clock.
+ * The Lithuanian interface writes the month as a word ("2026 m. gruodžio 24 d."); the English
+ * one uses the numeric form ("2026-12-24") rather than Lithuanian words inside English text.
+ */
+const LT = 'lt-LT';
+
+const numericDate = (date: Date) =>
+	new Intl.DateTimeFormat(LT, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
 export function formatMoney(amount: number, currency: Currency, locale: Locale): string {
-	return new Intl.NumberFormat(intlLocale(locale), {
+	return new Intl.NumberFormat(locale === 'lt' ? LT : 'en-GB', {
 		style: 'currency',
 		currency,
 		minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
@@ -18,21 +26,27 @@ export function eventStart(event: Pick<EventDetails, 'date' | 'time'>): Date {
 	return new Date(`${event.date}T${event.time || '00:00'}:00`);
 }
 
+/** "2026 m. gruodžio 24 d." (LT) or "2026-12-24" (EN), optionally followed by "18:00". */
 export function formatEventDate(event: Pick<EventDetails, 'date' | 'time'>, locale: Locale, withTime = false): string {
-	return new Intl.DateTimeFormat(intlLocale(locale), {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		...(withTime && { hour: '2-digit', minute: '2-digit' }),
-	}).format(eventStart(event));
+	const start = eventStart(event);
+	const date =
+		locale === 'lt'
+			? new Intl.DateTimeFormat(LT, { year: 'numeric', month: 'long', day: 'numeric' }).format(start)
+			: numericDate(start);
+	return withTime ? `${date} ${formatTime(start.toISOString(), locale)}` : date;
 }
 
+/** "gruodžio 16 d." (LT) or "2026-12-16" (EN). */
 export function formatShortDate(iso: string, locale: Locale): string {
-	return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long' }).format(new Date(iso));
+	const date = new Date(iso);
+	return locale === 'lt'
+		? new Intl.DateTimeFormat(LT, { month: 'long', day: 'numeric' }).format(date)
+		: numericDate(date);
 }
 
-export function formatTime(iso: string, locale: Locale): string {
-	return new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+/** "18:05", always on the 24-hour clock. */
+export function formatTime(iso: string, _locale?: Locale): string {
+	return new Intl.DateTimeFormat(LT, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 }
 
 /** Calendar-day label for a chat divider: today, yesterday or the date. */
@@ -43,7 +57,9 @@ export function dayLabel(iso: string, locale: Locale, labels: { today: string; y
 	const days = Math.round((startOf(today) - startOf(date)) / 86_400_000);
 	if (days === 0) return labels.today;
 	if (days === 1) return labels.yesterday;
-	return new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+	return locale === 'lt'
+		? new Intl.DateTimeFormat(LT, { weekday: 'long', month: 'long', day: 'numeric' }).format(date)
+		: numericDate(date);
 }
 
 /** Whole days until the event starts (0 on the day itself). */

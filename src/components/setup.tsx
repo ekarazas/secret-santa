@@ -7,6 +7,7 @@ import type { EventDetails, EventInput, SetupInput } from '../../shared/schemas'
 import { useI18n } from '../i18n';
 import { defaultEventDate } from '../lib/format';
 import { color, radius } from '../theme/tokens';
+import { DateTimeInput } from './DateTimeInput';
 import { PersonAvatar } from './ui';
 
 // ---------- Event details ----------
@@ -78,23 +79,21 @@ export function EventFields({
 				slotProps={{ htmlInput: { maxLength: LIMITS.titleLength } }}
 			/>
 			<Stack direction="row" spacing={1.5}>
-				<TextField
-					type="date"
+				<DateTimeInput
+					kind="date"
 					label={t('create.date')}
 					value={value.date}
-					onChange={(event) => set('date', event.target.value)}
+					onChange={(date) => set('date', date)}
 					error={!!errors.date}
 					helperText={error('date')}
 					sx={{ flex: 1.3 }}
-					slotProps={{ inputLabel: { shrink: true } }}
 				/>
-				<TextField
-					type="time"
+				<DateTimeInput
+					kind="time"
 					label={t('create.time')}
 					value={value.time}
-					onChange={(event) => set('time', event.target.value)}
-					sx={{ flex: 1, minWidth: 128 }}
-					slotProps={{ inputLabel: { shrink: true } }}
+					onChange={(time) => set('time', time)}
+					sx={{ flex: 1, minWidth: 120 }}
 				/>
 			</Stack>
 			<Stack direction="row" spacing={1.5}>

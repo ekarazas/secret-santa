@@ -1,4 +1,5 @@
 import { alpha, createTheme } from '@mui/material/styles';
+import type {} from '@mui/x-date-pickers/themeAugmentation';
 import { color, font, motion, radius, shadow, type } from './tokens';
 
 const typeStyle = (token: { size: number; line: number; weight: number }) => ({
@@ -149,6 +150,57 @@ export const theme = createTheme({
 					'&::placeholder': { color: color.textMuted, opacity: 1 },
 					// Native date and time pickers: light icons on the dark field.
 					'&::-webkit-calendar-picker-indicator': { filter: 'invert(0.85) sepia(0.3)', cursor: 'pointer' },
+				},
+			},
+		},
+		// Date and time pickers draw their own field: give it the same look as the other inputs.
+		MuiPickersOutlinedInput: {
+			styleOverrides: {
+				root: {
+					borderRadius: radius.md,
+					backgroundColor: alpha(color.surface, 0.7),
+					'& .MuiPickersOutlinedInput-notchedOutline': { borderColor: color.lineStrong },
+					'&:hover .MuiPickersOutlinedInput-notchedOutline': { borderColor: alpha(color.ivory, 0.32) },
+					'&.Mui-focused': { backgroundColor: color.surface },
+					'&.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
+						borderColor: color.gold,
+						borderWidth: 1,
+					},
+					'&.Mui-error .MuiPickersOutlinedInput-notchedOutline': { borderColor: color.terracottaLight },
+				},
+				sectionsContainer: { paddingBlock: 14 },
+			},
+		},
+		// Calendar days, years and the time list: a clear ivory hover on the green popup
+		// (the default terracotta tint is almost invisible here).
+		MuiPickerDay: {
+			styleOverrides: {
+				root: {
+					'&:hover:not(.Mui-selected)': { backgroundColor: alpha(color.ivory, 0.12) },
+					'&:focus-visible:not(.Mui-selected)': { backgroundColor: alpha(color.ivory, 0.16) },
+				},
+			},
+		},
+		MuiYearCalendar: {
+			styleOverrides: {
+				button: { '&:hover:not(.Mui-selected)': { backgroundColor: alpha(color.ivory, 0.12) } },
+			},
+		},
+		MuiMultiSectionDigitalClockSection: {
+			styleOverrides: {
+				item: {
+					'&:hover:not(.Mui-selected)': { backgroundColor: alpha(color.ivory, 0.12) },
+					'&:focus-visible:not(.Mui-selected)': { backgroundColor: alpha(color.ivory, 0.16) },
+				},
+			},
+		},
+		MuiPickerPopper: {
+			styleOverrides: {
+				paper: {
+					backgroundColor: color.surfaceHigh,
+					border: `1px solid ${color.line}`,
+					borderRadius: radius.lg,
+					boxShadow: shadow.float,
 				},
 			},
 		},

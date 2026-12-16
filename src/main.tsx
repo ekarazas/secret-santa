@@ -6,6 +6,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError } from './api/client';
 import { App } from './App';
+import { DatePickersProvider } from './components/DatePickersProvider';
 import { ToastProvider } from './components/Toast';
 import { I18nProvider } from './i18n';
 import { GlobalStyles } from './theme/GlobalStyles';
@@ -29,11 +30,13 @@ createRoot(document.getElementById('root')!).render(
 			<CssBaseline />
 			<GlobalStyles />
 			<I18nProvider>
-				<QueryClientProvider client={queryClient}>
-					<ToastProvider>
-						<App />
-					</ToastProvider>
-				</QueryClientProvider>
+				<DatePickersProvider>
+					<QueryClientProvider client={queryClient}>
+						<ToastProvider>
+							<App />
+						</ToastProvider>
+					</QueryClientProvider>
+				</DatePickersProvider>
 			</I18nProvider>
 		</ThemeProvider>
 	</StrictMode>,

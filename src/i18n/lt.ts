@@ -369,6 +369,18 @@ export const lt: Messages = {
 		invalid: 'Netinkama reikšmė.',
 		price: 'Įvesk kainą, pvz. 24,90',
 	},
+	pickers: {
+		dateTitle: 'Pasirink datą',
+		timeTitle: 'Pasirink laiką',
+		cancel: 'Atšaukti',
+		ok: 'Gerai',
+		clear: 'Išvalyti',
+		today: 'Šiandien',
+		previousMonth: 'Ankstesnis mėnuo',
+		nextMonth: 'Kitas mėnuo',
+		openDate: 'Pasirinkti datą',
+		openTime: 'Pasirinkti laiką',
+	},
 	language: {
 		en: 'English',
 		lt: 'Lietuvių',

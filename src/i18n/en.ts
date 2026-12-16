@@ -353,6 +353,18 @@ export const en = {
 		invalid: 'This value isn’t valid.',
 		price: 'Enter a price, like 24.90',
 	},
+	pickers: {
+		dateTitle: 'Choose a date',
+		timeTitle: 'Choose a time',
+		cancel: 'Cancel',
+		ok: 'OK',
+		clear: 'Clear',
+		today: 'Today',
+		previousMonth: 'Previous month',
+		nextMonth: 'Next month',
+		openDate: 'Choose date',
+		openTime: 'Choose time',
+	},
 	language: {
 		en: 'English',
 		lt: 'Lietuvių',
