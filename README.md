@@ -45,6 +45,18 @@ yarn typecheck
 
 `yarn dev` serves the API from Vite with an in-memory store, so no Netlify account is needed. Data resets when the dev server restarts. To run against the real Netlify runtime and Blobs, use `npx netlify dev`.
 
+## Tests
+
+```sh
+yarn test         # unit and API tests (Vitest): draw, API rules, validation, formatting, translations
+yarn test:e2e     # end-to-end (Playwright): the whole app in a real browser, desktop and phone sizes
+yarn test:e2e:ui  # the same, in Playwright's interactive runner
+```
+
+The end-to-end tests start their own dev server and use the installed Google Chrome. Without Chrome, run `yarn playwright install chromium` and then `PW_CHANNEL=chromium yarn test:e2e`.
+
+They play the family: several people join from separate browsers, write wishlists with photos, the organizer draws names, everyone opens their gift, and Santas and recipients exchange anonymous messages. Organizer tools (edit, reset a link, reset the draw, delete) are covered too, and every screen is checked for accessibility problems (axe, WCAG 2.1 AA). Netlify runs `yarn test` before every deploy; run `yarn test:e2e` yourself before pushing bigger changes.
+
 ## Deploy to Netlify
 
 1. Push this repository to GitHub, GitLab or Bitbucket.

@@ -17,5 +17,5 @@
 		"noFallthroughCasesInSwitch": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["vite.config.ts", "server", "netlify", "shared"]
+	"include": ["vite.config.ts", "playwright.config.ts", "server", "netlify", "shared", "e2e"]
 }
