@@ -6,7 +6,7 @@ import { ApiError } from '../api/client';
 import { useGroup, useMe } from '../api/hooks';
 import { useI18n, type MessageKey } from '../i18n';
 import { OrnamentIllustration } from '../illustrations/Figurines';
-import { clearParticipantToken, leaveAndForgetGroup } from '../lib/session';
+import { leaveAndForgetGroup } from '../lib/session';
 import { useGroupContext } from '../pages/GroupRoot';
 import { color, layout, motion, radius } from '../theme/tokens';
 import { Wordmark } from './Brand';
@@ -324,8 +324,12 @@ function LinkInvalid(): ReactNode {
 					<Button
 						variant="contained"
 						onClick={() => {
-							clearParticipantToken(groupId);
-							navigate(`/g/${groupId}/join`, { replace: true, state: { skipIntro: true } });
+							// The join page drops the old key once it is showing (dropping it here first would
+							// let this screen redirect on its own, and the person would land on the welcome).
+							navigate(`/g/${groupId}/join`, {
+								replace: true,
+								state: { skipIntro: true, dropKey: true },
+							});
 						}}
 					>
 						{t('linkInvalid.action')}

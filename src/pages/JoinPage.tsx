@@ -1,6 +1,6 @@
 import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { Check, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { useClaim, useGroup } from '../api/hooks';
@@ -12,7 +12,7 @@ import { useI18n } from '../i18n';
 import { PegSanta } from '../illustrations/Figurines';
 import { Village } from '../illustrations/Village';
 import { formatEventDate } from '../lib/format';
-import { saveGroupSession } from '../lib/session';
+import { clearParticipantToken, saveGroupSession } from '../lib/session';
 import { color, layout, motion, radius } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
 
@@ -27,9 +27,15 @@ export function JoinPage() {
 	const [selected, setSelected] = useState<string | null>(params.get('p'));
 	// Someone opening an invite link first sees a welcome with the village and a Start button.
 	// Coming from inside the app (pasted link, "Pick my name") goes straight to the names.
-	const [started, setStarted] = useState(() => !!(location.state as { skipIntro?: boolean } | null)?.skipIntro);
+	const state = location.state as { skipIntro?: boolean; dropKey?: boolean } | null;
+	const [started, setStarted] = useState(() => !!state?.skipIntro);
+	// Arriving from "This link no longer works": forget the old key, then pick the name again.
+	const dropKey = !!state?.dropKey;
+	useEffect(() => {
+		if (dropKey) clearParticipantToken(groupId);
+	}, [dropKey, groupId]);
 
-	if (session?.participantToken) return <Navigate to={`/g/${groupId}`} replace />;
+	if (session?.participantToken && !dropKey) return <Navigate to={`/g/${groupId}`} replace />;
 	if (group.isPending) return <LoadingState minHeight="100dvh" />;
 	if (group.error) return <ErrorState error={group.error} onRetry={() => group.refetch()} />;
 
