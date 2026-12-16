@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+import { useI18n } from '../i18n';
 import { color } from '../theme/tokens';
 
 /** A thin rule with a small star at its centre, the app's signature divider. */
@@ -12,8 +13,11 @@ export function Flourish({ width = 140 }: { width?: number }) {
 	);
 }
 
-/** Small wordmark used in headers. */
+/** The app's name in the current language, last word in italic gold: "Secret Santa" / "Slaptasis Santa". */
 export function Wordmark({ size = 'small' }: { size?: 'small' | 'large' }) {
+	const { t } = useI18n();
+	const name = t('welcome.title');
+	const split = name.lastIndexOf(' ');
 	return (
 		<Typography
 			component="span"
@@ -21,16 +25,18 @@ export function Wordmark({ size = 'small' }: { size?: 'small' | 'large' }) {
 				fontFamily: 'var(--font-display)',
 				fontVariationSettings: '"SOFT" 60',
 				fontWeight: 440,
-				fontSize: size === 'large' ? { xs: 44, sm: 56 } : 20,
-				lineHeight: 1,
+				// Long names (LT: "Slaptasis Kalėdų Senelis") wrap onto a balanced second line.
+				display: 'inline-block',
+				fontSize: size === 'large' ? { xs: 40, sm: 56 } : 19,
+				lineHeight: size === 'large' ? 1.05 : 1.15,
 				letterSpacing: '-0.01em',
 				color: color.ivory,
-				whiteSpace: 'nowrap',
+				textWrap: 'balance',
 			}}
 		>
-			Secret{' '}
+			{name.slice(0, split + 1)}
 			<Box component="em" sx={{ fontStyle: 'italic', fontWeight: 360, color: color.goldLight }}>
-				Santa
+				{name.slice(split + 1)}
 			</Box>
 		</Typography>
 	);

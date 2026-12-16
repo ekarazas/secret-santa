@@ -282,12 +282,12 @@ function useMessageNotifications(groupId: string) {
 
 	const total = (unread?.withRecipient ?? 0) + (unread?.withSanta ?? 0);
 	useEffect(() => {
-		const base = 'Secret Santa';
+		const base = t('common.appName');
 		document.title = total ? `(${total}) ${base}` : base;
 		return () => {
 			document.title = base;
 		};
-	}, [total]);
+	}, [total, t]);
 }
 
 function LinkInvalid(): ReactNode {

@@ -64,6 +64,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		document.documentElement.lang = locale;
+		document.title = dictionaries[locale].common.appName;
 	}, [locale]);
 
 	const setLocale = useCallback((next: Locale) => {
