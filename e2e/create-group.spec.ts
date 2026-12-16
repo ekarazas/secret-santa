@@ -77,7 +77,7 @@ test.describe('creating a group', () => {
 		await expect(page.getByText('1 of 4 joined')).toBeVisible();
 
 		// The organizer has already joined as themselves.
-		await page.getByRole('button', { name: 'Back' }).click();
+		await page.getByRole('button', { name: 'Back', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Hi, Eivinas!' })).toBeVisible();
 		await expect(page.getByText('€40 per person')).toBeVisible();
 		await expect(page.getByText('4 participants')).toBeVisible();
@@ -141,7 +141,7 @@ test.describe('dates and times', () => {
 			await page.getByLabel('New family member').press('Enter');
 		}
 		await page.getByRole('button', { name: 'Create group' }).click();
-		await page.getByRole('button', { name: 'Back' }).click();
+		await page.getByRole('button', { name: 'Back', exact: true }).click();
 		await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Family' }).click();
 		await expect(page.getByText('2027-12-24 07:30')).toBeVisible();
 	});

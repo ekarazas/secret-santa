@@ -14,6 +14,9 @@ test.describe('accessibility', () => {
 	test('join screen', async ({ browser, request }) => {
 		const group = await createGroup(request, { join: ['Eivinas'] });
 		const page = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
+		await expect(page.getByRole('heading', { name: 'You’re invited!' })).toBeVisible();
+		await expectAccessible(page);
+		await page.getByRole('button', { name: 'Start' }).click();
 		await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
 		await expectAccessible(page);
 	});

@@ -171,6 +171,6 @@ test.describe('organizer tools', () => {
 });
 
 async function navigateHome(page: import('@playwright/test').Page) {
-	await page.getByRole('button', { name: 'Back' }).click();
+	await page.getByRole('button', { name: 'Back', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Hi, Jonas!' })).toBeVisible();
 }

@@ -1,5 +1,5 @@
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
-import { Lock } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { GIFT_STATUSES, type GiftStatus } from '../../shared/limits';
 import { useI18n } from '../i18n';
 import { color, motion, radius } from '../theme/tokens';
@@ -25,7 +25,10 @@ export function GiftProgressBar({ status }: { status: GiftStatus }) {
 	);
 }
 
-/** Private gift preparation: pick the step you're at. */
+/**
+ * Private gift preparation as a numbered checklist: steps done get a tick, the current one is
+ * highlighted. Tapping a step moves you there. Written for anyone to follow at a glance.
+ */
 export function GiftProgressPicker({
 	status,
 	onChange,
@@ -39,26 +42,20 @@ export function GiftProgressPicker({
 	const current = GIFT_STATUSES.indexOf(status);
 	return (
 		<Box>
-			<Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 1.5 }}>
-				<Typography variant="h5" component="p">
-					{t(`giftStatus.${status}`)}
-				</Typography>
-				<Typography
-					variant="caption"
-					color="text.secondary"
-					sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
-				>
-					<Lock size={12} /> {t('common.privateToYou')}
-				</Typography>
-			</Stack>
-			<GiftProgressBar status={status} />
+			<Typography variant="body2" color="text.secondary" sx={{ display: 'flex', gap: 0.75, mb: 2 }}>
+				<Lock size={15} color={color.goldLight} style={{ flexShrink: 0, marginTop: 3 }} />
+				{t('giftStatus.hint')}
+			</Typography>
 			<Box
+				component="ol"
 				role="radiogroup"
 				aria-label={t('match.progress')}
-				sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}
+				sx={{ listStyle: 'none', p: 0, m: 0 }}
 			>
 				{GIFT_STATUSES.map((step, index) => {
 					const checked = step === status;
+					// The chosen step is done too ("I've bought the gift"), so it gets a tick as well.
+					const done = index <= current;
 					return (
 						<ButtonBase
 							key={step}
@@ -67,22 +64,44 @@ export function GiftProgressPicker({
 							disabled={disabled}
 							onClick={() => onChange(step)}
 							sx={{
-								px: 1.75,
-								height: 36,
-								borderRadius: `${radius.pill}px`,
-								fontSize: 13.5,
-								fontWeight: 500,
-								border: `1px solid ${checked ? color.action : color.line}`,
-								backgroundColor: checked
-									? color.action
-									: index < current
-										? 'rgba(240,220,196,0.05)'
-										: 'transparent',
-								color: checked ? color.ivory : index < current ? color.text : color.textSecondary,
-								transition: `all ${motion.base} ${motion.ease}`,
-								'&:hover': { borderColor: checked ? color.action : color.lineStrong },
+								width: '100%',
+								display: 'flex',
+								justifyContent: 'flex-start',
+								gap: 1.5,
+								px: 1.5,
+								py: 1.25,
+								mb: 0.5,
+								borderRadius: `${radius.md}px`,
+								textAlign: 'left',
+								fontSize: 15,
+								fontWeight: checked ? 600 : 400,
+								color: checked || done ? color.ivory : color.textSecondary,
+								backgroundColor: checked ? color.action : 'transparent',
+								transition: `background-color ${motion.base} ${motion.ease}`,
+								'&:hover': {
+									backgroundColor: checked ? color.actionHover : 'rgba(240,220,196,0.06)',
+								},
 							}}
 						>
+							<Box
+								component="span"
+								aria-hidden="true"
+								sx={{
+									width: 26,
+									height: 26,
+									flexShrink: 0,
+									borderRadius: '50%',
+									display: 'grid',
+									placeItems: 'center',
+									fontSize: 13,
+									fontWeight: 600,
+									border: `1.5px solid ${checked ? color.ivory : done ? color.success : color.lineStrong}`,
+									backgroundColor: checked ? color.ivory : done ? color.success : 'transparent',
+									color: checked ? color.action : done ? color.bg : 'inherit',
+								}}
+							>
+								{done ? <Check size={15} strokeWidth={3} /> : index + 1}
+							</Box>
 							{t(`giftStatus.${step}`)}
 						</ButtonBase>
 					);

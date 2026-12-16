@@ -77,6 +77,10 @@ They play the family: several people join from separate browsers, write wishlist
 
 **Trade-off:** there are no accounts or passwords, so a personal link is the key. Anyone who has someone's personal link can see that person's match. The app says so where the link is shown. If a link is lost or claimed by mistake, the organizer can reset it, and the person picks their name again; their match stays the same.
 
+## Music
+
+The quiet background music is “Christmas” by Leberch, from [Pixabay](https://pixabay.com/music/) (Pixabay Content License, free to use in apps). It is `public/music/christmas.mp3`: replace that file to change the music. It starts on the first tap (browsers block sound before that) and the music button in the header switches it off; the choice is remembered on each device.
+
 ## Customising
 
 - **Colours, type, spacing, motion:** `src/theme/tokens.ts`. They are also exposed as CSS variables, e.g. `var(--color-terracotta)`.

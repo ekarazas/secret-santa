@@ -92,6 +92,10 @@ export const lt: Messages = {
 		submitting: 'Kuriama…',
 	},
 	join: {
+		invited: 'Tave pakvietė!',
+		invitedBody:
+			'Prisijunk prie šeimos Slaptojo Kalėdų Senelio „{title}“. Pasirink savo vardą ir sužinok, kam dovanosi.',
+		start: 'Pradėti',
 		title: 'Kas tu esi?',
 		subtitle: 'Pasirink savo vardą ir prisijunk prie „{title}“.',
 		joined: 'Prisijungė',
@@ -171,7 +175,7 @@ export const lt: Messages = {
 		emptyWishlist: '{name} dar nepridėjo norų',
 		emptyWishlistHint: 'Paklausk anonimiškai, ko jam ar jai labiausiai norėtųsi.',
 		notesEmpty: 'Pastabų ir pageidavimų dar nėra.',
-		progress: 'Tavo dovana',
+		progress: 'Kaip sekasi ruošti dovaną?',
 		openLink: 'Atidaryti nuorodą',
 		noPhoto: 'Be nuotraukos',
 		details: 'Išsamiau',
@@ -179,11 +183,12 @@ export const lt: Messages = {
 		notes: 'Pastabos',
 	},
 	giftStatus: {
-		ideas: 'Ieškau idėjų',
-		selected: 'Dovana išrinkta',
-		purchased: 'Dovana nupirkta',
-		wrapped: 'Dovana supakuota',
-		ready: 'Pasiruošta Kalėdoms',
+		ideas: 'Dar ieškau idėjų',
+		selected: 'Išsirinkau dovaną',
+		purchased: 'Nupirkau dovaną',
+		wrapped: 'Supakavau dovaną',
+		ready: 'Viskas paruošta Kalėdoms',
+		hint: 'Pasižymėk, kiek jau nuveikei. Tai priminimas tik tau – niekas kitas to nemato.',
 		step: '{current} žingsnis iš {total}',
 	},
 	messages: {
@@ -389,6 +394,11 @@ export const lt: Messages = {
 		nextMonth: 'Kitas mėnuo',
 		openDate: 'Pasirinkti datą',
 		openTime: 'Pasirinkti laiką',
+	},
+	music: {
+		label: 'Muzika fone',
+		turnOff: 'Išjungti muziką',
+		turnOn: 'Įjungti muziką',
 	},
 	language: {
 		en: 'English',

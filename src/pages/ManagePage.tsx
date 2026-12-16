@@ -18,6 +18,7 @@ import { useLocation, useNavigate } from 'react-router';
 import type { AdminGroupResponse, AdminParticipant } from '../../shared/types';
 import { useAdmin, useAdminActions } from '../api/hooks';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { MusicToggle } from '../components/MusicToggle';
 import {
 	EventFields,
 	eventFormFrom,
@@ -76,7 +77,10 @@ export function ManagePage() {
 				>
 					<ArrowLeft />
 				</IconButton>
-				<LanguageSwitch />
+				<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+					<MusicToggle />
+					<LanguageSwitch />
+				</Stack>
 			</Box>
 			<Box component="main" sx={{ maxWidth: layout.content - 80, mx: 'auto', px: { xs: 2.5, sm: 3 }, pb: 10 }}>
 				<Box sx={{ textAlign: 'center', mb: 5 }}>

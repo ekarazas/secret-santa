@@ -14,7 +14,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Flourish, Wordmark } from '../components/Brand';
 import { LanguageSwitch } from '../components/LanguageSwitch';
-import { Snowfall } from '../components/Snowfall';
+import { MusicToggle } from '../components/MusicToggle';
 import { useI18n } from '../i18n';
 import { Village } from '../illustrations/Village';
 import { forgetGroup, groupIdFromLink, useSessions } from '../lib/session';
@@ -40,7 +40,6 @@ export function WelcomePage() {
 
 	return (
 		<Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-			<Snowfall />
 			<Box
 				component="header"
 				sx={{
@@ -51,7 +50,10 @@ export function WelcomePage() {
 					position: 'relative',
 				}}
 			>
-				<LanguageSwitch />
+				<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+					<MusicToggle />
+					<LanguageSwitch />
+				</Stack>
 			</Box>
 
 			<Box
@@ -152,7 +154,7 @@ function JoinDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
 			value.includes(`/g/${groupId}/`) || hash
 				? new URL(value, window.location.origin).pathname
 				: `/g/${groupId}/join`;
-		navigate(`${path}${hash}`);
+		navigate(`${path}${hash}`, { state: { skipIntro: true } });
 	};
 
 	return (

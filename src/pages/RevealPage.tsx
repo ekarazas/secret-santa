@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { useMatch, useMe } from '../api/hooks';
 import { Flourish } from '../components/Brand';
 import { Celebration } from '../components/Celebration';
-import { Snowfall } from '../components/Snowfall';
+import { MusicToggle } from '../components/MusicToggle';
 import { ErrorState, LoadingState, PersonAvatar } from '../components/ui';
 import { useI18n } from '../i18n';
 import { GiftBox } from '../illustrations/Figurines';
@@ -57,11 +57,10 @@ export function RevealPage() {
 				position: 'relative',
 				overflow: 'hidden',
 				// A warm pool of light where the gift sits.
-				background: `radial-gradient(60% 45% at 50% 52%, rgba(255, 180, 107, ${phase === 'closed' ? 0.1 : 0.2}) 0%, rgba(20, 38, 38, 0) 70%), ${color.bg}`,
+				background: `radial-gradient(60% 45% at 50% 52%, rgba(255, 180, 107, ${phase === 'closed' ? 0.1 : 0.2}) 0%, rgba(20, 38, 38, 0) 70%)`,
 				transition: 'background 1.2s ease',
 			}}
 		>
-			<Snowfall density={0.6} />
 			{isOpen && <Celebration originY={0.38} />}
 
 			<Box
@@ -74,6 +73,7 @@ export function RevealPage() {
 					zIndex: 3,
 				}}
 			>
+				<MusicToggle />
 				<IconButton aria-label={t('common.close')} onClick={() => navigate(`/g/${groupId}`)}>
 					<X />
 				</IconButton>

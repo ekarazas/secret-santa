@@ -1,13 +1,16 @@
-import { Box, Button, ButtonBase, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
 import { Check, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { ApiError } from '../api/client';
 import { useClaim, useGroup } from '../api/hooks';
 import { Flourish } from '../components/Brand';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { MusicToggle } from '../components/MusicToggle';
 import { ConfirmDialog, ErrorState, LoadingState, PersonAvatar } from '../components/ui';
 import { useI18n } from '../i18n';
 import { PegSanta } from '../illustrations/Figurines';
+import { Village } from '../illustrations/Village';
 import { formatEventDate } from '../lib/format';
 import { saveGroupSession } from '../lib/session';
 import { color, layout, motion, radius } from '../theme/tokens';
@@ -20,15 +23,86 @@ export function JoinPage() {
 	const [params] = useSearchParams();
 	const group = useGroup(groupId);
 	const claim = useClaim(groupId);
+	const location = useLocation();
 	const [selected, setSelected] = useState<string | null>(params.get('p'));
+	// Someone opening an invite link first sees a welcome with the village and a Start button.
+	// Coming from inside the app (pasted link, "Pick my name") goes straight to the names.
+	const [started, setStarted] = useState(() => !!(location.state as { skipIntro?: boolean } | null)?.skipIntro);
 
 	if (session?.participantToken) return <Navigate to={`/g/${groupId}`} replace />;
 	if (group.isPending) return <LoadingState minHeight="100dvh" />;
 	if (group.error) return <ErrorState error={group.error} onRetry={() => group.refetch()} />;
 
 	const { event, participants } = group.data;
-	const person = participants.find((participant) => participant.id === selected && !participant.joined);
+	const person = participants.find((participant) => participant.id === selected);
+	// Someone else picked this name while the question was open: say so instead of closing silently.
+	const takenMeanwhile = !!person?.joined && !claim.isPending;
+	const takenError = takenMeanwhile ? new ApiError(409, 'already_claimed', '') : null;
 	const allJoined = participants.every((participant) => participant.joined);
+
+	if (!started) {
+		return (
+			<Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'flex-end',
+						px: { xs: 2, sm: 4 },
+						pt: 'max(16px, env(safe-area-inset-top))',
+					}}
+				>
+					<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+						<MusicToggle />
+						<LanguageSwitch />
+					</Stack>
+				</Box>
+				<Box
+					component="main"
+					sx={{
+						flex: 1,
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						justifyContent: 'center',
+						textAlign: 'center',
+						px: { xs: 3, sm: 4 },
+						pb: 'max(32px, env(safe-area-inset-bottom))',
+					}}
+				>
+					<Box sx={{ animation: 'fadeUp 700ms var(--motion-ease) both' }}>
+						<Typography variant="overline" component="p" sx={{ color: color.goldLight, mb: 1.5 }}>
+							{formatEventDate(event, locale)}
+						</Typography>
+						<Typography variant="h1" component="h1" sx={{ mb: 2 }}>
+							{t('join.invited')}
+						</Typography>
+						<Flourish />
+						<Typography variant="subtitle1" sx={{ mt: 2, maxWidth: 380, mx: 'auto' }}>
+							{t('join.invitedBody', { title: event.title })}
+						</Typography>
+					</Box>
+					<Box
+						sx={{
+							width: { xs: 'calc(100% + 48px)', sm: '100%' },
+							maxWidth: { xs: layout.wide, md: 820 },
+							my: { xs: 3, sm: 4 },
+							animation: 'fadeIn 1100ms 150ms var(--motion-ease) both',
+						}}
+					>
+						<Village />
+					</Box>
+					<Button
+						variant="contained"
+						size="large"
+						onClick={() => setStarted(true)}
+						sx={{ width: '100%', maxWidth: 360, animation: 'fadeUp 700ms 300ms var(--motion-ease) both' }}
+					>
+						{t('join.start')}
+					</Button>
+				</Box>
+			</Box>
+		);
+	}
 
 	const confirm = () => {
 		if (!person) return;
@@ -51,7 +125,10 @@ export function JoinPage() {
 					pt: 'max(16px, env(safe-area-inset-top))',
 				}}
 			>
-				<LanguageSwitch />
+				<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+					<MusicToggle />
+					<LanguageSwitch />
+				</Stack>
 			</Box>
 			<Box component="main" sx={{ maxWidth: layout.content - 160, mx: 'auto', px: { xs: 2.5, sm: 3 } }}>
 				<Box sx={{ textAlign: 'center', mb: 4, animation: 'fadeUp 600ms var(--motion-ease) both' }}>
@@ -148,7 +225,8 @@ export function JoinPage() {
 					claim.reset();
 				}}
 				busy={claim.isPending}
-				error={claim.error}
+				error={claim.error ?? takenError}
+				confirmDisabled={takenMeanwhile}
 			/>
 		</Box>
 	);

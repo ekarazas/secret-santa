@@ -55,6 +55,16 @@ test.describe('welcome screen', () => {
 		await expect(page.getByRole('button', { name: 'Tegul prasideda magija' })).toBeVisible();
 	});
 
+	test('the music button switches the background music off and remembers it', async ({ browser }) => {
+		const page = await openAs(browser, null, { path: '/' });
+		const music = page.getByRole('button', { name: 'Background music' });
+		await expect(music).toHaveAttribute('aria-pressed', 'true');
+		await music.click();
+		await expect(music).toHaveAttribute('aria-pressed', 'false');
+		await page.reload();
+		await expect(page.getByRole('button', { name: 'Background music' })).toHaveAttribute('aria-pressed', 'false');
+	});
+
 	test('someone who has joined goes straight to their group', async ({ browser, request }) => {
 		const group = await createGroup(request);
 		const page = await openAs(browser, group, { as: 'Eivinas', path: '/' });

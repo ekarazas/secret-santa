@@ -6,6 +6,7 @@ import { LIMITS } from '../../shared/limits';
 import { useCreateGroup } from '../api/hooks';
 import { Flourish } from '../components/Brand';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { MusicToggle } from '../components/MusicToggle';
 import {
 	emptyEventForm,
 	EventFields,
@@ -116,7 +117,10 @@ export function CreateGroupPage() {
 				<IconButton aria-label={t('common.back')} onClick={() => navigate('/')}>
 					<ArrowLeft />
 				</IconButton>
-				<LanguageSwitch />
+				<Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+					<MusicToggle />
+					<LanguageSwitch />
+				</Stack>
 			</Box>
 
 			<Box

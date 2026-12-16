@@ -3,7 +3,8 @@ import { usePrefersReducedMotion } from '../lib/hooks';
 import { color } from '../theme/tokens';
 
 /**
- * Slow, sparse snow drifting over a scene. Drawn on one canvas, paused when the tab is hidden,
+ * Slow, sparse snow drifting behind every screen (it sits under the content, so it never covers
+ * text or buttons). Drawn on one canvas, paused when the tab is hidden,
  * and switched off entirely when the person prefers reduced motion.
  */
 export function Snowfall({ density = 1 }: { density?: number }) {
@@ -81,7 +82,7 @@ export function Snowfall({ density = 1 }: { density?: number }) {
 		<canvas
 			ref={canvasRef}
 			aria-hidden="true"
-			style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }}
+			style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: -1 }}
 		/>
 	);
 }

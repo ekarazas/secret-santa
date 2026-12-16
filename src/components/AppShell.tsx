@@ -10,6 +10,7 @@ import { clearParticipantToken, leaveAndForgetGroup } from '../lib/session';
 import { useGroupContext } from '../pages/GroupRoot';
 import { color, layout, motion, radius } from '../theme/tokens';
 import { Wordmark } from './Brand';
+import { MusicToggle } from './MusicToggle';
 import { useToast } from './Toast';
 import { EmptyState, ErrorState, LoadingState, PersonAvatar } from './ui';
 
@@ -71,8 +72,9 @@ export function AppShell() {
 					borderRight: `1px solid ${color.line}`,
 				}}
 			>
-				<Box sx={{ px: 1.5, mb: 1 }}>
+				<Box sx={{ pl: 1.5, mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 					<Wordmark />
+					<MusicToggle />
 				</Box>
 				<Typography variant="caption" color="text.secondary" sx={{ px: 1.5, mb: 5, display: 'block' }} noWrap>
 					{group.data?.event.title}
@@ -122,14 +124,17 @@ export function AppShell() {
 					}}
 				>
 					<Wordmark />
-					<ButtonBase
-						component={NavLink}
-						to={`/g/${groupId}/profile`}
-						aria-label={t('common.openProfile')}
-						sx={{ borderRadius: '50%', p: 0.5 }}
-					>
-						<PersonAvatar name={name} photo={photo} groupId={groupId} size={36} />
-					</ButtonBase>
+					<Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+						<MusicToggle />
+						<ButtonBase
+							component={NavLink}
+							to={`/g/${groupId}/profile`}
+							aria-label={t('common.openProfile')}
+							sx={{ borderRadius: '50%', p: 0.5 }}
+						>
+							<PersonAvatar name={name} photo={photo} groupId={groupId} size={36} />
+						</ButtonBase>
+					</Stack>
 				</Box>
 
 				<Box
@@ -320,7 +325,7 @@ function LinkInvalid(): ReactNode {
 						variant="contained"
 						onClick={() => {
 							clearParticipantToken(groupId);
-							navigate(`/g/${groupId}/join`, { replace: true });
+							navigate(`/g/${groupId}/join`, { replace: true, state: { skipIntro: true } });
 						}}
 					>
 						{t('linkInvalid.action')}

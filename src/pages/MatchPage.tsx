@@ -101,11 +101,7 @@ export function MatchPage() {
 					</Box>
 
 					<Box sx={{ mt: 3, pt: 3, borderTop: `1px solid ${color.line}` }}>
-						<Typography
-							variant="overline"
-							component="h3"
-							sx={{ color: color.goldLight, mb: 1.5, display: 'block' }}
-						>
+						<Typography variant="h4" component="h3" sx={{ mb: 0.5 }}>
 							{t('match.progress')}
 						</Typography>
 						<GiftProgressPicker

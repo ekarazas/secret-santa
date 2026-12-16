@@ -2,6 +2,7 @@ import { Box, Button } from '@mui/material';
 import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useNavigate, useRouteError } from 'react-router';
 import { AppShell } from './components/AppShell';
+import { Snowfall } from './components/Snowfall';
 import { EmptyState } from './components/ui';
 import { useI18n } from './i18n';
 import { OrnamentIllustration } from './illustrations/Figurines';
@@ -64,7 +65,13 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-	return <RouterProvider router={router} />;
+	return (
+		<>
+			{/* Snow falls behind every screen. */}
+			<Snowfall />
+			<RouterProvider router={router} />
+		</>
+	);
 }
 
 /** Opens the group used last on this device, or the welcome screen. */

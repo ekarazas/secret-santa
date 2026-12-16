@@ -5,6 +5,8 @@ test.describe('joining', () => {
 	test('a personal invite opens with that name already chosen', async ({ browser, request }) => {
 		const group = await createGroup(request);
 		const page = await openAs(browser, group, { path: `/g/${group.groupId}/join?p=${personId(group, 'Rūta')}` });
+		await expect(page.getByRole('heading', { name: 'You’re invited!' })).toBeVisible();
+		await page.getByRole('button', { name: 'Start' }).click();
 
 		const dialog = page.getByRole('dialog', { name: 'Are you Rūta?' });
 		await dialog.getByRole('button', { name: 'Yes, that’s me' }).click();
@@ -17,6 +19,8 @@ test.describe('joining', () => {
 		const group = await createGroup(request);
 		const first = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
 		const second = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
+		await first.getByRole('button', { name: 'Start' }).click();
+		await second.getByRole('button', { name: 'Start' }).click();
 
 		await first.getByRole('button', { name: /^Jonas/ }).click();
 		await second.getByRole('button', { name: /^Jonas/ }).click();
@@ -103,6 +107,7 @@ test.describe('the draw and the reveal', () => {
 	test('someone who joins after the draw can still open their gift', async ({ browser, request }) => {
 		const group = await createGroup(request, { join: ['Eivinas', 'Rūta', 'Jonas'], draw: true });
 		const page = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
+		await page.getByRole('button', { name: 'Start' }).click();
 		await page.getByRole('button', { name: /^Ieva/ }).click();
 		await page.getByRole('button', { name: 'Yes, that’s me' }).click();
 		await page.getByRole('button', { name: 'Reveal my person' }).click();
@@ -115,7 +120,7 @@ test.describe('the draw and the reveal', () => {
 		const page = await openAs(browser, group, { as: 'Jonas' });
 		await expect(page.getByText('You’re shopping for')).toBeVisible();
 		await expect(page.getByRole('heading', { name: recipient })).toBeVisible();
-		await expect(page.getByText('Looking for ideas')).toBeVisible();
+		await expect(page.getByText('Still looking for ideas')).toBeVisible();
 	});
 });
 
@@ -246,15 +251,21 @@ test.describe('gift progress', () => {
 		await recipientOf(request, group, 'Jonas');
 		const page = await openAs(browser, group, { as: 'Jonas', path: `/g/${group.groupId}/match` });
 
-		await expect(page.getByText('Only you can see this')).toBeVisible();
-		await page.getByRole('radio', { name: 'Gift wrapped' }).click();
-		await expect(page.getByRole('radio', { name: 'Gift wrapped' })).toHaveAttribute('aria-checked', 'true');
+		await expect(page.getByText('nobody else sees it', { exact: false })).toBeVisible();
+		await page.getByRole('radio', { name: 'I’ve wrapped the gift' }).click();
+		await expect(page.getByRole('radio', { name: 'I’ve wrapped the gift' })).toHaveAttribute(
+			'aria-checked',
+			'true',
+		);
 
 		await page.reload();
-		await expect(page.getByRole('radio', { name: 'Gift wrapped' })).toHaveAttribute('aria-checked', 'true');
+		await expect(page.getByRole('radio', { name: 'I’ve wrapped the gift' })).toHaveAttribute(
+			'aria-checked',
+			'true',
+		);
 		await navigate(page, 'Home');
 		await expect(page.getByRole('heading', { name: 'Hi, Jonas!' })).toBeVisible();
-		await expect(page.getByText('Gift wrapped', { exact: true })).toBeVisible();
+		await expect(page.getByText('I’ve wrapped the gift', { exact: true })).toBeVisible();
 
 		// Nobody else can see it: not in the family view, not in anyone else's data.
 		const publicView = await (await request.get(`/api/groups/${group.groupId}`)).text();

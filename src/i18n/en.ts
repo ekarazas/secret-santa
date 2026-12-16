@@ -93,6 +93,9 @@ export const en = {
 		submitting: 'Creating…',
 	},
 	join: {
+		invited: 'You’re invited!',
+		invitedBody: 'Join the family Secret Santa “{title}”. Pick your name and find out who you’ll give a gift to.',
+		start: 'Start',
 		title: 'Who are you?',
 		subtitle: 'Pick your name to join {title}.',
 		joined: 'Joined',
@@ -156,7 +159,7 @@ export const en = {
 		emptyWishlist: '{name} hasn’t added any wishes yet',
 		emptyWishlistHint: 'Ask a question anonymously to find out what they’d love.',
 		notesEmpty: 'No notes or preferences yet.',
-		progress: 'Your gift',
+		progress: 'How is your gift coming along?',
 		openLink: 'Open link',
 		noPhoto: 'No photo',
 		details: 'Details',
@@ -164,11 +167,12 @@ export const en = {
 		notes: 'Notes',
 	},
 	giftStatus: {
-		ideas: 'Looking for ideas',
-		selected: 'Gift selected',
-		purchased: 'Gift purchased',
-		wrapped: 'Gift wrapped',
-		ready: 'Ready for Christmas',
+		ideas: 'Still looking for ideas',
+		selected: 'I’ve chosen a gift',
+		purchased: 'I’ve bought the gift',
+		wrapped: 'I’ve wrapped the gift',
+		ready: 'All ready for Christmas',
+		hint: 'Mark how far you’ve got. It’s just a reminder for you – nobody else sees it.',
 		step: 'Step {current} of {total}',
 	},
 	messages: {
@@ -369,6 +373,11 @@ export const en = {
 		nextMonth: 'Next month',
 		openDate: 'Choose date',
 		openTime: 'Choose time',
+	},
+	music: {
+		label: 'Background music',
+		turnOff: 'Turn the music off',
+		turnOn: 'Turn the music on',
 	},
 	language: {
 		en: 'English',
