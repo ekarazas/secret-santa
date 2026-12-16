@@ -37,6 +37,12 @@ test.describe('welcome screen', () => {
 		await expect(page.getByRole('heading', { name: 'Create Group' })).toBeVisible();
 	});
 
+	test('is in Lithuanian on a first visit, whatever the browser language', async ({ browser }) => {
+		const page = await openAs(browser, null, { path: '/', language: null });
+		await expect(page.getByRole('button', { name: 'Tegul prasideda magija' })).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
+	});
+
 	test('switches to Lithuanian and remembers the choice', async ({ browser }) => {
 		const page = await openAs(browser, null, { path: '/' });
 		await page.getByRole('button', { name: 'LT' }).click();

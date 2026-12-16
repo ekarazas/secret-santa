@@ -13,7 +13,7 @@ import {
 	useMediaQuery,
 	useTheme,
 } from '@mui/material';
-import { ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ImagePlus, Lock, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { LIMITS, type Currency } from '../../shared/limits';
 import { wishItemSchema, type WishItem } from '../../shared/schemas';
@@ -73,6 +73,13 @@ export function WishlistPage() {
 					) : undefined
 				}
 			/>
+			<Typography
+				color="text.secondary"
+				sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mt: -1.5, mb: 3, maxWidth: 560 }}
+			>
+				<Lock size={18} color={color.goldLight} style={{ flexShrink: 0, marginTop: 3 }} />
+				{t('wishlist.intro')}
+			</Typography>
 
 			{items.length === 0 ? (
 				<EmptyState

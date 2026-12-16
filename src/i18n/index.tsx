@@ -32,9 +32,10 @@ function detectLocale(): Locale {
 		const saved = localStorage.getItem(STORAGE_KEY);
 		if (saved === 'en' || saved === 'lt') return saved;
 	} catch {
-		// Storage can be unavailable (private mode); fall back to the browser language.
+		// Storage can be unavailable (private mode); use the default.
 	}
-	return navigator.languages?.some((language) => language.toLowerCase().startsWith('lt')) ? 'lt' : 'en';
+	// Lithuanian by default for everyone; English only when someone picks it.
+	return 'lt';
 }
 
 function lookup(messages: Messages, key: string): string | Plural | undefined {

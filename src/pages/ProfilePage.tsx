@@ -1,12 +1,11 @@
 import { Box, Button, ButtonBase, CircularProgress, Stack, Typography } from '@mui/material';
-import { Camera, Check, LogOut, Plus, Settings2, Trash2 } from 'lucide-react';
+import { Camera, Check, Plus, Settings2, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { RETENTION_DAYS_AFTER_EVENT } from '../../shared/limits';
 import { useMe, useUpdateProfile, useUploadImage } from '../api/hooks';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import {
-	ConfirmDialog,
 	CopyLink,
 	ErrorState,
 	InlineError,
@@ -18,7 +17,7 @@ import {
 } from '../components/ui';
 import { useI18n } from '../i18n';
 import { IMAGE_SIZES, prepareImage } from '../lib/images';
-import { leaveAndForgetGroup, links, saveGroupSession, useSessions } from '../lib/session';
+import { links, saveGroupSession, useSessions } from '../lib/session';
 import { color, radius } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
 
@@ -33,7 +32,6 @@ export function ProfilePage() {
 	const upload = useUploadImage(groupId);
 	const fileRef = useRef<HTMLInputElement>(null);
 	const [photoError, setPhotoError] = useState<string | null>(null);
-	const [forgetOpen, setForgetOpen] = useState(false);
 
 	if (me.isPending) return <LoadingState />;
 	if (me.error) return <ErrorState error={me.error} onRetry={() => me.refetch()} />;
@@ -181,25 +179,12 @@ export function ProfilePage() {
 				</Button>
 			</Section>
 
+			{/* There is deliberately no way to leave the group here: only the organizer removes people. */}
 			<Section divider>
-				<Button startIcon={<LogOut />} onClick={() => setForgetOpen(true)} sx={{ color: color.textSecondary }}>
-					{t('profile.forget')}
-				</Button>
-				<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3 }}>
+				<Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
 					{t('profile.about', { days: RETENTION_DAYS_AFTER_EVENT })}
 				</Typography>
 			</Section>
-
-			<ConfirmDialog
-				open={forgetOpen}
-				title={t('profile.forgetTitle')}
-				body={t('profile.forgetBody')}
-				confirmLabel={t('profile.forget')}
-				onClose={() => setForgetOpen(false)}
-				onConfirm={() => {
-					leaveAndForgetGroup(groupId, navigate);
-				}}
-			/>
 		</Box>
 	);
 }

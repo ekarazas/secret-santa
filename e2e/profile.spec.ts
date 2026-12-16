@@ -50,16 +50,12 @@ test.describe('profile', () => {
 		expect(otherDevice.url()).not.toContain('#o=');
 	});
 
-	test('forgetting the group signs this device out', async ({ browser, request }) => {
+	test('a participant has no way to leave the group', async ({ browser, request }) => {
 		const group = await createGroup(request, { join: 'all' });
 		const page = await openAs(browser, group, { as: 'Jonas', path: `/g/${group.groupId}/profile` });
-		await page.getByRole('button', { name: 'Forget this group on this device' }).click();
-		await page.getByRole('dialog').getByRole('button', { name: 'Forget this group on this device' }).click();
-		await expect(page.getByRole('button', { name: 'Let the Magic Begin' })).toBeVisible();
-
-		await page.goto(`/g/${group.groupId}`);
-		await expect(page).toHaveURL(/\/join$/);
-		await expect(page.getByRole('button', { name: /^Jonas/ })).toBeDisabled();
+		await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
+		await expect(page.getByRole('button', { name: /forget|leave/i })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Delete group' })).toHaveCount(0);
 	});
 
 	test('switches language from the profile and greets in the Lithuanian vocative', async ({ browser, request }) => {

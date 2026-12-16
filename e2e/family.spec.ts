@@ -125,18 +125,18 @@ test.describe('wishlists reach the right Santa', () => {
 
 		// Rūta writes her wishlist before the draw.
 		const ruta = await openAs(browser, group, { as: 'Rūta', path: `/g/${group.groupId}/wishlist` });
-		await ruta.getByRole('button', { name: 'Add a wish' }).click();
-		const dialog = ruta.getByRole('dialog', { name: 'New wish' });
-		await dialog.getByLabel('Product name').fill('Wool scarf');
-		await dialog.getByLabel('Link').fill('shop.example.com/scarf');
-		await dialog.getByLabel('Estimated price (EUR)').fill('39,90');
+		await ruta.getByRole('button', { name: 'Add a gift idea' }).click();
+		const dialog = ruta.getByRole('dialog', { name: 'New gift idea' });
+		await dialog.getByLabel('What would you like?').fill('Wool scarf');
+		await dialog.getByLabel('Link to a shop (optional)').fill('shop.example.com/scarf');
+		await dialog.getByLabel('Approximate price (EUR)').fill('39,90');
 		await dialog.getByLabel('Colour, size or variation').fill('Forest green');
-		await dialog.getByLabel('Notes').fill('Soft, not itchy please');
+		await dialog.getByLabel('Anything else about this gift').fill('Soft, not itchy please');
 		await dialog.locator('input[type=file]').setInputFiles(PHOTO);
 		await expect(dialog.getByRole('button', { name: 'Change photo' })).toBeVisible();
 		await dialog.getByRole('button', { name: 'Save' }).click();
-		await expect(ruta.getByText('Wishlist saved')).toBeVisible();
-		await ruta.getByLabel('Gift preferences').fill('Size M. I love dark chocolate.');
+		await expect(ruta.getByText('Saved')).toBeVisible();
+		await ruta.getByLabel('Good to know about you').fill('Size M. I love dark chocolate.');
 		await ruta.getByRole('button', { name: 'Save' }).click();
 
 		await drawNames(request, group);
@@ -158,7 +158,7 @@ test.describe('wishlists reach the right Santa', () => {
 		await expect(link).toHaveAttribute('target', '_blank');
 		await details.getByRole('button', { name: 'Close' }).click();
 
-		await page.getByRole('tab', { name: 'Notes' }).click();
+		await page.getByRole('tab', { name: 'Good to know' }).click();
 		await expect(page.getByText('Size M. I love dark chocolate.')).toBeVisible();
 	});
 
@@ -167,7 +167,7 @@ test.describe('wishlists reach the right Santa', () => {
 		const recipient = await recipientOf(request, group, 'Ieva');
 		const page = await openAs(browser, group, { as: 'Ieva', path: `/g/${group.groupId}/match` });
 		await expect(page.getByText(`${recipient} hasn’t added any wishes yet`)).toBeVisible();
-		await page.getByRole('tab', { name: 'Notes' }).click();
+		await page.getByRole('tab', { name: 'Good to know' }).click();
 		await expect(page.getByText('No notes or preferences yet.')).toBeVisible();
 	});
 });
@@ -190,8 +190,8 @@ test.describe('anonymous messages', () => {
 		await expect(ieva).toHaveTitle(/^\(1\)/);
 		await ieva.getByText('Your Secret Santa sent you a message').click();
 
-		await expect(ieva.getByRole('heading', { name: 'Anonymous Chat' })).toBeVisible();
-		await expect(ieva.getByText('with your Secret Santa')).toBeVisible();
+		await expect(ieva.getByRole('heading', { name: 'Your Secret Santa', level: 1 })).toBeVisible();
+		await expect(ieva.getByText('Someone preparing a gift for you. Who it is stays a secret.')).toBeVisible();
 		const log = ieva.getByRole('log');
 		await expect(log.getByText('Silver or gold?')).toBeVisible();
 		await expect(log.getByText('Your Secret Santa')).toBeVisible();
@@ -205,8 +205,14 @@ test.describe('anonymous messages', () => {
 
 		// The reply reaches the Santa's thread with Ieva.
 		await santaPage.goto(`/g/${group.groupId}/messages`);
-		await santaPage.getByRole('button', { name: /^Ieva/ }).click();
-		await expect(santaPage.getByText('with Ieva')).toBeVisible();
+		// The two conversations are separate, clearly titled blocks.
+		await expect(santaPage.getByRole('region', { name: 'You give a gift to Ieva' })).toContainText(
+			'Gold, simple designs!',
+		);
+		await expect(santaPage.getByRole('region', { name: 'Your Secret Santa gives a gift to you' })).toBeVisible();
+		await santaPage.getByRole('button', { name: 'Write to Ieva' }).click();
+		await expect(santaPage.getByRole('heading', { name: 'You give a gift to Ieva', level: 1 })).toBeVisible();
+		await expect(santaPage.getByRole('log').getByText('You (anonymously)')).toBeVisible();
 		await expect(santaPage.getByRole('log').getByText('Gold, simple designs!')).toBeVisible();
 		await expect(santaPage.getByRole('log').getByText('Silver or gold?')).toBeVisible();
 

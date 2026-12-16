@@ -126,7 +126,8 @@ interface OpenAs {
 	/** Name of the person whose key this browser holds. */
 	as?: string;
 	organizer?: boolean;
-	language?: 'en' | 'lt';
+	/** Saved interface language; null leaves it unset, as on a first visit. */
+	language?: 'en' | 'lt' | null;
 	path?: string;
 }
 
@@ -154,10 +155,13 @@ export async function openAs(browser: Browser, group: TestGroup | null, options:
 		([sessionJson, language]) => {
 			if (sessionStorage.getItem('e2e-seeded')) return;
 			sessionStorage.setItem('e2e-seeded', '1');
-			localStorage.setItem('secret-santa:locale', language);
+			if (language) localStorage.setItem('secret-santa:locale', language);
 			if (sessionJson) localStorage.setItem('secret-santa:sessions:v1', sessionJson);
 		},
-		[session ? JSON.stringify(session) : '', options.language ?? 'en'] as const,
+		[
+			session ? JSON.stringify(session) : '',
+			options.language === undefined ? 'en' : (options.language ?? ''),
+		] as const,
 	);
 	const page = await context.newPage();
 	if (options.path !== undefined) await page.goto(options.path);
@@ -166,7 +170,7 @@ export async function openAs(browser: Browser, group: TestGroup | null, options:
 }
 
 /** Clicks a main navigation item: bottom bar on phones, sidebar on desktop. */
-export async function navigate(page: Page, item: 'Home' | 'Wishlist' | 'Messages' | 'Family') {
+export async function navigate(page: Page, item: 'Home' | 'My wishes' | 'Messages' | 'Family') {
 	await page
 		.getByRole('navigation', { name: 'Main navigation' })
 		.getByRole('link', { name: new RegExp(`^${item}`) })

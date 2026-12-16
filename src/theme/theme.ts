@@ -143,10 +143,13 @@ export const theme = createTheme({
 					'&.Mui-focused': { backgroundColor: color.surface },
 					'&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: color.gold, borderWidth: 1 },
 					'&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: color.terracottaLight },
+					// Text areas: the same 14px inner spacing as one-line fields, on the box rather than the text.
+					'&.MuiInputBase-multiline': { paddingBlock: 14, paddingInline: 14 },
 				},
 				input: {
 					minHeight: 24,
 					paddingBlock: 14,
+					'&.MuiInputBase-inputMultiline': { paddingBlock: 0, paddingInline: 0 },
 					'&::placeholder': { color: color.textMuted, opacity: 1 },
 					// Native date and time pickers: light icons on the dark field.
 					'&::-webkit-calendar-picker-indicator': { filter: 'invert(0.85) sepia(0.3)', cursor: 'pointer' },

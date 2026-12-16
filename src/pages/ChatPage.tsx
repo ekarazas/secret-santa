@@ -1,13 +1,14 @@
-import { Box, Stack, Typography } from '@mui/material';
-import { Lock } from 'lucide-react';
+import { Box, IconButton, Stack, Typography } from '@mui/material';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import type { Thread } from '../../shared/limits';
 import type { ChatMessage } from '../../shared/types';
 import { useMarkRead, useMatch, useMe, useMessages, useSendMessage } from '../api/hooks';
 import { MessageInput } from '../components/AskField';
-import { ErrorState, InlineError, LoadingState, PageHeader } from '../components/ui';
+import { ErrorState, InlineError, LoadingState, PersonAvatar } from '../components/ui';
 import { useI18n } from '../i18n';
+import { PegSanta } from '../illustrations/Figurines';
 import { dayLabel, formatTime } from '../lib/format';
 import { color, layout, radius } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
@@ -19,6 +20,7 @@ export function ChatPage() {
 	const { thread: threadParam = '' } = useParams();
 	const thread = THREADS[threadParam];
 	const { t, locale } = useI18n();
+	const navigate = useNavigate();
 	const me = useMe(groupId);
 	const messages = useMessages(groupId, { live: true });
 	// Only after the reveal: fetching the match is what reveals it.
@@ -52,6 +54,8 @@ export function ChatPage() {
 	const recipientName = match.data?.recipient.name ?? '…';
 	const withSanta = thread === 'withSanta';
 	const theirLabel = withSanta ? t('messages.yourSanta') : recipientName;
+	// In the recipient's chat, remind the Santa that they write anonymously.
+	const myLabel = withSanta ? t('chat.you') : t('chat.youAnonymous');
 
 	return (
 		<Box
@@ -61,30 +65,62 @@ export function ChatPage() {
 				minHeight: { xs: 'calc(100dvh - 220px)', md: 'calc(100dvh - 160px)' },
 			}}
 		>
-			<PageHeader
-				title={t('chat.title')}
-				subtitle={withSanta ? t('chat.withSanta') : t('chat.withRecipient', { name: recipientName })}
-				back={`/g/${groupId}/messages`}
-				align="center"
-			/>
+			{/* Who this conversation is with, in large, plain words. */}
+			<Box sx={{ position: 'relative', textAlign: 'center', mb: 3 }}>
+				<IconButton
+					aria-label={t('common.back')}
+					onClick={() => navigate(`/g/${groupId}/messages`)}
+					sx={{ position: 'absolute', left: -8, top: 0 }}
+				>
+					<ArrowLeft />
+				</IconButton>
+				<Box sx={{ display: 'grid', placeItems: 'center', mb: 1.5 }}>
+					{withSanta ? (
+						<Box
+							sx={{
+								width: 64,
+								height: 64,
+								borderRadius: '50%',
+								overflow: 'hidden',
+								display: 'grid',
+								placeItems: 'center',
+								backgroundColor: color.surface,
+								boxShadow: `0 0 0 2px ${color.bg}, 0 0 0 3.5px ${color.gold}`,
+							}}
+						>
+							<Box sx={{ width: 36, mt: 2.5 }}>
+								<PegSanta />
+							</Box>
+						</Box>
+					) : (
+						<PersonAvatar
+							name={recipientName}
+							photo={match.data?.recipient.photo}
+							groupId={groupId}
+							size={64}
+							ring
+						/>
+					)}
+				</Box>
+				<Typography variant="h3" component="h1" sx={{ px: 5 }}>
+					{withSanta ? t('chat.titleSanta') : t('chat.titleRecipient', { name: recipientName })}
+				</Typography>
+				<Typography
+					variant="body2"
+					color="text.secondary"
+					sx={{ display: 'flex', justifyContent: 'center', gap: 0.75, mt: 0.75, maxWidth: 420, mx: 'auto' }}
+				>
+					<Lock size={15} color={color.goldLight} style={{ flexShrink: 0, marginTop: 3 }} />
+					{withSanta ? t('chat.subtitleSanta') : t('chat.subtitleRecipient', { name: recipientName })}
+				</Typography>
+			</Box>
 
-			<Typography
-				variant="caption"
-				color="text.secondary"
-				sx={{
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'center',
-					gap: 0.75,
-					mb: 3,
-					textAlign: 'center',
-				}}
+			<Box
+				role="log"
+				aria-live="polite"
+				aria-label={withSanta ? t('chat.titleSanta') : t('chat.titleRecipient', { name: recipientName })}
+				sx={{ flex: 1 }}
 			>
-				<Lock size={13} color={color.gold} />
-				{withSanta ? t('chat.privacySanta') : t('chat.privacyRecipient', { name: recipientName })}
-			</Typography>
-
-			<Box role="log" aria-live="polite" aria-label={t('chat.title')} sx={{ flex: 1 }}>
 				{list && list.length > 0 ? (
 					<Stack spacing={0.75}>
 						{list.map((message, index) => {
@@ -107,7 +143,7 @@ export function ChatPage() {
 									)}
 									<Bubble
 										message={message}
-										label={newRun ? (message.mine ? t('chat.you') : theirLabel) : null}
+										label={newRun ? (message.mine ? myLabel : theirLabel) : null}
 										time={formatTime(message.at, locale)}
 									/>
 								</Fragment>

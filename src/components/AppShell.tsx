@@ -289,9 +289,9 @@ function useMessageNotifications(groupId: string) {
 		previous.current = unread;
 		if (!before) return;
 		if (unread.withSanta > before.withSanta) {
-			toast(t('chat.newMessage', { sender: t('messages.yourSanta') }));
+			toast(t('chat.newFromSanta'));
 		} else if (unread.withRecipient > before.withRecipient) {
-			toast(t('chat.newMessage', { sender: t('messages.recipientHint') }));
+			toast(t('chat.newFromRecipient'));
 		}
 	}, [unread, t, toast]);
 
