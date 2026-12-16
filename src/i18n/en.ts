@@ -271,6 +271,10 @@ export const en = {
 		inviteBody: 'Hi {name}! Join our Secret Santa “{title}” here: {link}',
 		inviteBodyGeneric: 'Join our Secret Santa “{title}” here: {link}',
 		resetLink: 'Reset {name}’s link',
+		addPhoto: 'Add photo',
+		changePhoto: 'Change photo',
+		removePhoto: 'Remove photo',
+		photoSaved: 'Photo saved',
 		resetLinkConfirm: 'Reset link',
 		resetLinkTitle: 'Reset {name}’s link?',
 		resetLinkBody:

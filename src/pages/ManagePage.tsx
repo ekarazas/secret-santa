@@ -2,6 +2,7 @@ import {
 	Alert,
 	Box,
 	Button,
+	ButtonBase,
 	Checkbox,
 	CircularProgress,
 	FormControlLabel,
@@ -12,8 +13,19 @@ import {
 	Stack,
 	Typography,
 } from '@mui/material';
-import { ArrowLeft, Copy, Mail, MoreHorizontal, Pencil, RotateCcw, Share2, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+	ArrowLeft,
+	Camera,
+	Copy,
+	Mail,
+	MoreHorizontal,
+	Pencil,
+	RotateCcw,
+	Share2,
+	Sparkles,
+	Trash2,
+} from 'lucide-react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { AdminGroupResponse, AdminParticipant } from '../../shared/types';
 import { useAdmin, useAdminActions } from '../api/hooks';
@@ -45,10 +57,12 @@ import {
 	Section,
 	StatusDot,
 	Surface,
+	useErrorText,
 } from '../components/ui';
 import { addressName, useI18n } from '../i18n';
 import { OrnamentIllustration, SnowGlobe, WoodenReindeer } from '../illustrations/Figurines';
 import { formatShortDate } from '../lib/format';
+import { IMAGE_SIZES, prepareImage } from '../lib/images';
 import { leaveAndForgetGroup, links } from '../lib/session';
 import { color, layout } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
@@ -437,8 +451,28 @@ function ParticipantList({ participants, title }: { participants: AdminParticipa
 	const { groupId } = useGroupContext();
 	const { t, locale } = useI18n();
 	const toast = useToast();
-	const { resetLink } = useAdminActions(groupId);
+	const { resetLink, setPhoto, removePhoto } = useAdminActions(groupId);
+	const describe = useErrorText();
 	const [menu, setMenu] = useState<{ anchor: HTMLElement; person: AdminParticipant } | null>(null);
+	// The organizer can add photos for anyone, e.g. grandparents who won't upload their own.
+	const fileRef = useRef<HTMLInputElement>(null);
+	const [photoFor, setPhotoFor] = useState<AdminParticipant | null>(null);
+	const pickPhoto = (person: AdminParticipant) => {
+		setPhotoFor(person);
+		fileRef.current?.click();
+	};
+	const onPhotoChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		event.target.value = '';
+		if (!file || !photoFor) return;
+		try {
+			const image = await prepareImage(file, IMAGE_SIZES.avatar);
+			await setPhoto.mutateAsync({ participantId: photoFor.id, image });
+			toast(t('manage.photoSaved'));
+		} catch (error) {
+			toast(error instanceof Error && !('status' in error) ? t('errors.imageRead') : describe(error));
+		}
+	};
 	const [resetting, setResetting] = useState<AdminParticipant | null>(null);
 	const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
@@ -464,7 +498,37 @@ function ParticipantList({ participants, title }: { participants: AdminParticipa
 							borderBottom: `1px solid ${color.line}`,
 						}}
 					>
-						<PersonAvatar name={person.name} photo={person.photo} groupId={groupId} size={40} />
+						<ButtonBase
+							onClick={() => pickPhoto(person)}
+							disabled={setPhoto.isPending}
+							aria-label={`${person.photo ? t('manage.changePhoto') : t('manage.addPhoto')}: ${person.name}`}
+							sx={{ borderRadius: '50%', position: 'relative', flexShrink: 0 }}
+						>
+							<PersonAvatar name={person.name} photo={person.photo} groupId={groupId} size={44} />
+							<Box
+								component="span"
+								aria-hidden="true"
+								sx={{
+									position: 'absolute',
+									right: -4,
+									bottom: -4,
+									width: 20,
+									height: 20,
+									borderRadius: '50%',
+									display: 'grid',
+									placeItems: 'center',
+									backgroundColor: color.action,
+									color: color.ivory,
+									border: `2px solid ${color.bg}`,
+								}}
+							>
+								{setPhoto.isPending && photoFor?.id === person.id ? (
+									<CircularProgress size={10} />
+								) : (
+									<Camera size={11} />
+								)}
+							</Box>
+						</ButtonBase>
 						<Box sx={{ flex: 1, minWidth: 0 }}>
 							<Typography sx={{ fontWeight: 500 }} noWrap>
 								{person.name}
@@ -490,6 +554,7 @@ function ParticipantList({ participants, title }: { participants: AdminParticipa
 				))}
 			</Box>
 
+			<input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhotoChosen} />
 			<Menu
 				anchorEl={menu?.anchor}
 				open={!!menu}
@@ -536,6 +601,32 @@ function ParticipantList({ participants, title }: { participants: AdminParticipa
 								<Share2 />
 							</ListItemIcon>
 							{t('manage.inviteShare')}
+						</MenuItem>
+					),
+					<MenuItem
+						key="photo"
+						onClick={() => {
+							pickPhoto(menu.person);
+							setMenu(null);
+						}}
+					>
+						<ListItemIcon>
+							<Camera />
+						</ListItemIcon>
+						{menu.person.photo ? t('manage.changePhoto') : t('manage.addPhoto')}
+					</MenuItem>,
+					menu.person.photo && (
+						<MenuItem
+							key="removePhoto"
+							onClick={() => {
+								removePhoto.mutate(menu.person.id);
+								setMenu(null);
+							}}
+						>
+							<ListItemIcon>
+								<Trash2 />
+							</ListItemIcon>
+							{t('manage.removePhoto')}
 						</MenuItem>
 					),
 					menu.person.joined && (

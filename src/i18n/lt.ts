@@ -290,6 +290,10 @@ export const lt: Messages = {
 		inviteBody: 'Labas, {name}! Prisijunk prie mūsų Slaptojo Kalėdų Senelio „{title}“: {link}',
 		inviteBodyGeneric: 'Prisijunk prie mūsų Slaptojo Kalėdų Senelio „{title}“: {link}',
 		resetLink: 'Atstatyti nuorodą: {name}',
+		addPhoto: 'Pridėti nuotrauką',
+		changePhoto: 'Keisti nuotrauką',
+		removePhoto: 'Pašalinti nuotrauką',
+		photoSaved: 'Nuotrauka išsaugota',
 		resetLinkConfirm: 'Atstatyti nuorodą',
 		resetLinkTitle: 'Atstatyti nuorodą: {name}?',
 		resetLinkBody:

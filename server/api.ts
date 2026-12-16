@@ -149,6 +149,11 @@ class Api {
 		if (rest[0] === 'images' && rest.length === 3 && method === 'GET') {
 			return this.getImage(groupId, rest[1], rest[2]);
 		}
+		if (rest[0] === 'admin' && rest[1] === 'photo' && rest.length === 3) {
+			if (method === 'POST') return this.setPhotoFor(request, groupId, rest[2]);
+			if (method === 'DELETE') return this.removePhotoFor(request, groupId, rest[2]);
+			throw methodNotAllowed();
+		}
 
 		switch (`${method} ${rest.join('/')}`) {
 			case 'GET ':
@@ -304,20 +309,24 @@ class Api {
 	private async uploadImage(request: Request, groupId: string): Promise<Response> {
 		const group = await this.loadGroup(groupId);
 		const me = await this.authenticateParticipant(request, group);
-		const { data, contentType } = await readImage(request);
+		const imageId = await this.storeImage(request, groupId, me.id);
+		return json({ imageId } satisfies ImageResponse, 201);
+	}
 
-		const existing = await this.store.listKeys(keys.images(groupId, me.id));
+	/** Reads an uploaded image and stores it under the person it belongs to. */
+	private async storeImage(request: Request, groupId: string, participantId: string): Promise<string> {
+		const { data, contentType } = await readImage(request);
+		const existing = await this.store.listKeys(keys.images(groupId, participantId));
 		if (existing.length >= LIMITS.imagesPerPerson) {
 			// Uploads that never made it into the profile are cleaned up first.
-			await this.deleteUnusedImages(groupId, me.id, await this.loadProfile(groupId, me.id));
-			if ((await this.store.listKeys(keys.images(groupId, me.id))).length >= LIMITS.imagesPerPerson) {
+			await this.deleteUnusedImages(groupId, participantId, await this.loadProfile(groupId, participantId));
+			if ((await this.store.listKeys(keys.images(groupId, participantId))).length >= LIMITS.imagesPerPerson) {
 				throw new HttpError(429, 'too_many_images', 'You have uploaded too many images.');
 			}
 		}
-
-		const imageId = `${me.id}/${newId(12)}`;
+		const imageId = `${participantId}/${newId(12)}`;
 		await this.store.setBytes(keys.image(groupId, imageId), data, contentType);
-		return json({ imageId } satisfies ImageResponse, 201);
+		return imageId;
 	}
 
 	private async getMatch(request: Request, groupId: string): Promise<Response> {
@@ -510,6 +519,30 @@ class Api {
 		return noContent();
 	}
 
+	/** The organizer adds a photo for someone, e.g. grandparents who won't upload their own. */
+	private async setPhotoFor(request: Request, groupId: string, participantId: string): Promise<Response> {
+		const group = await this.loadGroup(groupId);
+		this.authenticateAdmin(request, group);
+		findParticipant(group, participantId);
+		const imageId = await this.storeImage(request, groupId, participantId);
+		const profile = await this.loadProfile(groupId, participantId);
+		const next = { ...profile, photo: imageId };
+		await this.saveProfile(groupId, participantId, next);
+		await this.deleteUnusedImages(groupId, participantId, next);
+		return json({ imageId } satisfies ImageResponse, 201);
+	}
+
+	private async removePhotoFor(request: Request, groupId: string, participantId: string): Promise<Response> {
+		const group = await this.loadGroup(groupId);
+		this.authenticateAdmin(request, group);
+		findParticipant(group, participantId);
+		const profile = await this.loadProfile(groupId, participantId);
+		const next = { ...profile, photo: null };
+		await this.saveProfile(groupId, participantId, next);
+		await this.deleteUnusedImages(groupId, participantId, next);
+		return noContent();
+	}
+
 	/** Lets a person who lost their link pick their name again. */
 	private async resetLink(request: Request, groupId: string): Promise<Response> {
 		const group = await this.loadGroup(groupId);
@@ -613,12 +646,10 @@ class Api {
 		return Promise.all(
 			group.participants.map(async (participant) => {
 				const joined = claimKeys.has(keys.claim(group.id, participant.id));
-				const [claim, profile] = joined
-					? await Promise.all([
-							this.store.getJSON<StoredClaim>(keys.claim(group.id, participant.id)),
-							this.loadProfile(group.id, participant.id),
-						])
-					: [null, null];
+				const [claim, profile] = await Promise.all([
+					joined ? this.store.getJSON<StoredClaim>(keys.claim(group.id, participant.id)) : null,
+					this.loadProfile(group.id, participant.id),
+				]);
 				return {
 					id: participant.id,
 					name: participant.name,

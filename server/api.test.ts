@@ -398,6 +398,32 @@ describe('images', () => {
 });
 
 describe('organizer tools', () => {
+	it('lets the organizer add and remove a photo for someone who has not joined', async () => {
+		const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2, 3, 4]);
+		const { groupId, adminToken } = await createGroup();
+		const group = (await call('GET', `/api/groups/${groupId}`)).body as GroupResponse;
+		const grandma = group.participants[0];
+
+		const anonymous = await call('POST', `/api/groups/${groupId}/admin/photo/${grandma.id}`, { raw: WEBP });
+		expect(anonymous.status).toBe(401);
+
+		const upload = await call('POST', `/api/groups/${groupId}/admin/photo/${grandma.id}`, {
+			token: adminToken,
+			raw: WEBP,
+		});
+		expect(upload.status).toBe(201);
+		const after = (await call('GET', `/api/groups/${groupId}`)).body as GroupResponse;
+		expect(after.participants[0].photo).toBe(upload.body.imageId);
+		expect(after.participants[0].joined).toBe(false);
+		expect((await call('GET', `/api/groups/${groupId}/images/${upload.body.imageId}`)).status).toBe(200);
+
+		expect(
+			(await call('DELETE', `/api/groups/${groupId}/admin/photo/${grandma.id}`, { token: adminToken })).status,
+		).toBe(204);
+		expect(((await call('GET', `/api/groups/${groupId}`)).body as GroupResponse).participants[0].photo).toBeNull();
+		expect((await call('GET', `/api/groups/${groupId}/images/${upload.body.imageId}`)).status).toBe(404);
+	});
+
 	it('lets the organizer take part from the start', async () => {
 		const { body } = await call('POST', '/api/groups', { body: { ...groupInput(), organizerIndex: 0 } });
 		const { groupId, participantToken } = body as CreateGroupResponse;

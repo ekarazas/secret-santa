@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createGroup, navigate, openAs, recipientOf } from './helpers';
+import { createGroup, navigate, openAs, PHOTO, recipientOf } from './helpers';
 
 test.describe('organizer tools', () => {
 	test('changes the date, budget and currency for everyone', async ({ browser, request }) => {
@@ -174,3 +174,28 @@ async function navigateHome(page: import('@playwright/test').Page) {
 	await page.getByRole('button', { name: 'Back', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Hi, Jonas!' })).toBeVisible();
 }
+
+test.describe('photos', () => {
+	test('the organizer adds a photo for someone who has not joined, and removes it', async ({ browser, request }) => {
+		const group = await createGroup(request, { names: ['Eivinas', 'Močiutė', 'Jonas'], join: ['Eivinas'] });
+		const organizer = await openAs(browser, group, {
+			as: 'Eivinas',
+			organizer: true,
+			path: `/g/${group.groupId}/manage`,
+		});
+		const row = organizer.getByRole('listitem').filter({ hasText: 'Močiutė' });
+		await row.getByRole('button', { name: 'Add photo: Močiutė' }).click();
+		await organizer.locator('input[type=file]').last().setInputFiles(PHOTO);
+		await expect(organizer.getByText('Photo saved')).toBeVisible();
+		await expect(row.locator('img')).toBeVisible();
+
+		// Everyone in the family sees it.
+		const jonas = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
+		await jonas.getByRole('button', { name: 'Start' }).click();
+		await expect(jonas.getByRole('button', { name: /^Močiutė/ }).locator('img')).toBeVisible();
+
+		await organizer.getByRole('button', { name: 'Invite: Močiutė' }).click();
+		await organizer.getByRole('menuitem', { name: 'Remove photo' }).click();
+		await expect(row.locator('img')).toHaveCount(0);
+	});
+});

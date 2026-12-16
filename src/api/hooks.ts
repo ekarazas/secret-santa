@@ -181,9 +181,23 @@ export function useAdminActions(groupId: string) {
 			apiRequest<void>(`${base(groupId)}/admin/reset-link`, { method: 'POST', token, body: { participantId } }),
 		onSuccess: refresh,
 	});
+	const setPhoto = useMutation({
+		mutationFn: ({ participantId, image }: { participantId: string; image: Blob }) =>
+			apiRequest<ImageResponse>(`${base(groupId)}/admin/photo/${participantId}`, {
+				method: 'POST',
+				token,
+				blob: image,
+			}),
+		onSuccess: refresh,
+	});
+	const removePhoto = useMutation({
+		mutationFn: (participantId: string) =>
+			apiRequest<void>(`${base(groupId)}/admin/photo/${participantId}`, { method: 'DELETE', token }),
+		onSuccess: refresh,
+	});
 	const deleteGroup = useMutation({
 		mutationFn: () => apiRequest<void>(`${base(groupId)}/admin`, { method: 'DELETE', token }),
 	});
 
-	return { updateEvent, updateSetup, draw, resetDraw, resetLink, deleteGroup };
+	return { updateEvent, updateSetup, draw, resetDraw, resetLink, setPhoto, removePhoto, deleteGroup };
 }
