@@ -9,7 +9,7 @@ import {
 	TextField,
 	Typography,
 } from '@mui/material';
-import { ArrowRight, Link2 } from 'lucide-react';
+import { ArrowRight, Link2, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Flourish, Wordmark } from '../components/Brand';
@@ -103,15 +103,21 @@ export function WelcomePage() {
 							<Button variant="outlined" size="large" onClick={() => navigate('/create')}>
 								{t('profile.createAnother')}
 							</Button>
+							<Button variant="text" startIcon={<Link2 />} onClick={() => setJoinOpen(true)}>
+								{t('welcome.join')}
+							</Button>
 						</>
 					) : (
-						<Button variant="contained" size="large" onClick={() => navigate('/create')}>
-							{t('welcome.cta')}
-						</Button>
+						<>
+							{/* Most visitors arrive with an invitation; creating a group is the organizer's path. */}
+							<Button variant="contained" size="large" onClick={() => setJoinOpen(true)}>
+								{t('welcome.cta')}
+							</Button>
+							<Button variant="text" startIcon={<Plus />} onClick={() => navigate('/create')}>
+								{t('welcome.create')}
+							</Button>
+						</>
 					)}
-					<Button variant="text" startIcon={<Link2 />} onClick={() => setJoinOpen(true)}>
-						{t('welcome.join')}
-					</Button>
 				</Stack>
 			</Box>
 

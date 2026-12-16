@@ -39,6 +39,7 @@ export const lt: Messages = {
 		title: 'Secret Santa',
 		tagline: 'Šventinis dovanų žaidimas mūsų šeimai',
 		cta: 'Tegul prasideda magija',
+		create: 'Sukurti naują grupę',
 		join: 'Turiu kvietimo nuorodą',
 		joinTitle: 'Prisijunk prie šeimos',
 		joinBody: 'Įklijuok kvietimo nuorodą, kurią gavai iš organizatoriaus.',

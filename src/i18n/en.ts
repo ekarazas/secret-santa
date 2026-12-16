@@ -42,6 +42,7 @@ export const en = {
 		title: 'Secret Santa',
 		tagline: 'A festive gift exchange for our family',
 		cta: 'Let the Magic Begin',
+		create: 'Create a new group',
 		join: 'I have an invite link',
 		joinTitle: 'Join your family',
 		joinBody: 'Paste the invite link you received from the organizer.',
