@@ -43,7 +43,7 @@ export function RevealPage() {
 	}, [isOpen]);
 
 	if (me.isPending) return <LoadingState minHeight="100dvh" />;
-	if (me.data && !me.data.drawn) return <Navigate to={`/g/${groupId}`} replace />;
+	if (me.data && !me.isFetching && !me.data.drawn) return <Navigate to={`/g/${groupId}`} replace />;
 	if (match.error) return <ErrorState error={match.error} onRetry={() => match.refetch()} />;
 
 	const recipient = match.data?.recipient;

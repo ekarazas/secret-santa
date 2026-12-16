@@ -147,7 +147,7 @@ function ConversationRow({
 					overlap="circular"
 					sx={{
 						'& .MuiBadge-dot': {
-							backgroundColor: color.terracotta,
+							backgroundColor: color.action,
 							width: 12,
 							height: 12,
 							borderRadius: 6,
@@ -166,7 +166,7 @@ function ConversationRow({
 							{preview.time}
 						</Typography>
 					</Stack>
-					<Typography variant="caption" sx={{ color: color.gold, display: 'block' }}>
+					<Typography variant="caption" sx={{ color: color.goldLight, display: 'block' }}>
 						{subtitle}
 					</Typography>
 					<Typography

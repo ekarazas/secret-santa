@@ -70,6 +70,7 @@ export const en = {
 		people: 'Family members',
 		peopleHint: 'Add everyone who exchanges gifts. They’ll each pick their name from the invite link.',
 		addPerson: 'Add',
+		newPerson: 'New family member',
 		personPlaceholder: 'Name',
 		removePerson: 'Remove {name}',
 		minPeople: {

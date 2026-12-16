@@ -178,7 +178,7 @@ export function WishDetailDialog({
 function Detail({ label, value }: { label: string; value: string }) {
 	return (
 		<Box>
-			<Typography variant="overline" component="p" sx={{ color: color.gold }}>
+			<Typography variant="overline" component="p" sx={{ color: color.goldLight }}>
 				{label}
 			</Typography>
 			<Typography sx={{ whiteSpace: 'pre-line' }}>{value}</Typography>

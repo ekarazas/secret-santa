@@ -48,7 +48,7 @@ import {
 import { addressName, useI18n } from '../i18n';
 import { OrnamentIllustration, SnowGlobe, WoodenReindeer } from '../illustrations/Figurines';
 import { formatShortDate } from '../lib/format';
-import { forgetGroup, links } from '../lib/session';
+import { leaveAndForgetGroup, links } from '../lib/session';
 import { color, layout } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
 
@@ -317,8 +317,7 @@ function ManageContent({ data }: { data: AdminGroupResponse }) {
 				onConfirm={() =>
 					actions.deleteGroup.mutate(undefined, {
 						onSuccess: () => {
-							forgetGroup(groupId);
-							navigate('/', { replace: true });
+							leaveAndForgetGroup(groupId, navigate);
 						},
 					})
 				}
@@ -385,7 +384,11 @@ function SetupEditor({ data }: { data: AdminGroupResponse }) {
 				</Button>
 			) : (
 				<Box sx={{ mt: 4 }}>
-					<Typography variant="overline" component="h3" sx={{ color: color.gold, display: 'block', mb: 1 }}>
+					<Typography
+						variant="overline"
+						component="h3"
+						sx={{ color: color.goldLight, display: 'block', mb: 1 }}
+					>
 						{t('manage.editSetup')}
 					</Typography>
 					<PeopleEditor people={people} onChange={setPeople} groupId={groupId} />

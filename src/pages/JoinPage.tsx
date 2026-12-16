@@ -58,7 +58,7 @@ export function JoinPage() {
 					<Box sx={{ width: 84, mx: 'auto', mb: 2, animation: 'float 6s var(--motion-gentle) infinite' }}>
 						<PegSanta />
 					</Box>
-					<Typography variant="overline" component="p" sx={{ color: color.gold }}>
+					<Typography variant="overline" component="p" sx={{ color: color.goldLight }}>
 						{formatEventDate(event, locale)}
 					</Typography>
 					<Typography variant="h2" component="h1" sx={{ my: 1 }}>

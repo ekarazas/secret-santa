@@ -1,6 +1,6 @@
 import { Alert, Box, Button, CircularProgress, IconButton, Stack, Switch, TextField, Typography } from '@mui/material';
 import { ArrowLeft } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { LIMITS } from '../../shared/limits';
 import { useCreateGroup } from '../api/hooks';
@@ -65,7 +65,7 @@ export function CreateGroupPage() {
 	const nameMissing = submitted && takingPart && !organizerName.trim();
 	const peopleError = submitted ? peopleProblem(people) : null;
 
-	const submit = (formEvent: FormEvent) => {
+	const submit = (formEvent: SubmitEvent) => {
 		formEvent.preventDefault();
 		setSubmitted(true);
 		if (

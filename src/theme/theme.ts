@@ -18,9 +18,9 @@ export const theme = createTheme({
 	palette: {
 		mode: 'dark',
 		primary: {
-			main: color.terracotta,
+			main: color.action,
 			light: color.terracottaLight,
-			dark: color.terracottaPressed,
+			dark: color.actionPressed,
 			contrastText: color.ivory,
 		},
 		secondary: { main: color.ivory, dark: color.ivoryHover, contrastText: color.onIvory },
@@ -92,11 +92,11 @@ export const theme = createTheme({
 				{
 					props: { variant: 'contained', color: 'primary' },
 					style: {
-						backgroundColor: color.terracotta,
+						backgroundColor: color.action,
 						color: color.ivory,
 						boxShadow: `0 1px 0 ${alpha(color.ivory, 0.14)} inset`,
-						'&:hover': { backgroundColor: color.terracottaHover },
-						'&:active': { backgroundColor: color.terracottaPressed },
+						'&:hover': { backgroundColor: color.actionHover },
+						'&:active': { backgroundColor: color.actionPressed },
 						'&.Mui-disabled': {
 							backgroundColor: alpha(color.terracotta, 0.35),
 							color: alpha(color.ivory, 0.55),
@@ -197,7 +197,8 @@ export const theme = createTheme({
 		MuiDialogContent: { styleOverrides: { root: { paddingInline: 28 } } },
 		MuiDialogActions: { styleOverrides: { root: { padding: 28, paddingTop: 12, gap: 8 } } },
 		MuiBackdrop: {
-			styleOverrides: { root: { backgroundColor: 'rgba(8, 18, 18, 0.72)' } },
+			// Dialogs dim the page; menus and popups (whose backdrop is invisible) must not.
+			styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(8, 18, 18, 0.72)' } } },
 		},
 		MuiSwitch: {
 			styleOverrides: {

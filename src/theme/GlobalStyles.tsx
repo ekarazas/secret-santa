@@ -24,7 +24,13 @@ export function GlobalStyles() {
 		<MuiGlobalStyles
 			styles={{
 				':root': cssVariables,
-				html: { WebkitTextSizeAdjust: '100%', textRendering: 'optimizeLegibility' },
+				html: {
+					WebkitTextSizeAdjust: '100%',
+					textRendering: 'optimizeLegibility',
+					// A slim, dark scrollbar instead of the bright system one.
+					scrollbarWidth: 'thin',
+					scrollbarColor: `${color.sage} transparent`,
+				},
 				body: {
 					minHeight: '100dvh',
 					backgroundColor: color.bg,

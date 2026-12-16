@@ -48,9 +48,19 @@ export function useMe(groupId: string) {
 
 export function useMatch(groupId: string, enabled = true) {
 	const token = useGroupSession(groupId)?.participantToken;
+	const queryClient = useQueryClient();
 	return useQuery({
 		queryKey: queryKeys.match(groupId),
-		queryFn: ({ signal }) => apiRequest<MatchResponse>(`${base(groupId)}/me/match`, { token, signal }),
+		queryFn: async ({ signal }) => {
+			const match = await apiRequest<MatchResponse>(`${base(groupId)}/me/match`, { token, signal });
+			// Fetching the match is what opens the gift: keep "me" in step so screens stop sending people to the reveal.
+			queryClient.setQueryData<MeResponse>(queryKeys.me(groupId), (me) =>
+				me && !me.profile.revealedAt
+					? { ...me, profile: { ...me.profile, revealedAt: new Date().toISOString() } }
+					: me,
+			);
+			return match;
+		},
 		enabled: !!token && enabled,
 	});
 }
@@ -143,7 +153,9 @@ export function useMarkRead(groupId: string) {
 export function useAdminActions(groupId: string) {
 	const token = useGroupSession(groupId)?.adminToken;
 	const queryClient = useQueryClient();
-	const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId) });
+	// Refetch everything about the group, including screens not open right now, before the action
+	// counts as done: the next screen must not act on what was true before it.
+	const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId), refetchType: 'all' });
 
 	const updateEvent = useMutation({
 		mutationFn: (event: EventInput) =>

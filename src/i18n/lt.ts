@@ -67,6 +67,7 @@ export const lt: Messages = {
 		people: 'Šeimos nariai',
 		peopleHint: 'Įrašyk visus, kurie keisis dovanomis. Kiekvienas pasirinks savo vardą per kvietimo nuorodą.',
 		addPerson: 'Pridėti',
+		newPerson: 'Naujas šeimos narys',
 		personPlaceholder: 'Vardas',
 		removePerson: 'Pašalinti: {name}',
 		minPeople: {

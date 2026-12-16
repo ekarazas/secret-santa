@@ -18,7 +18,7 @@ import {
 } from '../components/ui';
 import { useI18n } from '../i18n';
 import { IMAGE_SIZES, prepareImage } from '../lib/images';
-import { forgetGroup, links, saveGroupSession, useSessions } from '../lib/session';
+import { leaveAndForgetGroup, links, saveGroupSession, useSessions } from '../lib/session';
 import { color, radius } from '../theme/tokens';
 import { useGroupContext } from './GroupRoot';
 
@@ -86,7 +86,7 @@ export function ProfilePage() {
 							borderRadius: '50%',
 							display: 'grid',
 							placeItems: 'center',
-							backgroundColor: color.terracotta,
+							backgroundColor: color.action,
 							color: color.ivory,
 							border: `3px solid ${color.bg}`,
 						}}
@@ -167,7 +167,7 @@ export function ProfilePage() {
 								{id === groupId && (
 									<Typography
 										variant="caption"
-										sx={{ color: color.gold, display: 'flex', alignItems: 'center', gap: 0.5 }}
+										sx={{ color: color.goldLight, display: 'flex', alignItems: 'center', gap: 0.5 }}
 									>
 										<Check size={14} /> {t('profile.current')}
 									</Typography>
@@ -197,8 +197,7 @@ export function ProfilePage() {
 				confirmLabel={t('profile.forget')}
 				onClose={() => setForgetOpen(false)}
 				onConfirm={() => {
-					forgetGroup(groupId);
-					navigate('/', { replace: true });
+					leaveAndForgetGroup(groupId, navigate);
 				}}
 			/>
 		</Box>

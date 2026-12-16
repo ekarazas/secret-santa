@@ -104,6 +104,17 @@ export function forgetGroup(groupId: string): void {
 	write({ current: state.current === groupId ? (remaining[0]?.[0] ?? null) : state.current, groups });
 }
 
+/**
+ * Leaves the group's screens; the welcome screen then forgets the group's keys once it is showing.
+ * Forgetting while a group screen is still open would make it redirect to the join page instead.
+ */
+export function leaveAndForgetGroup(
+	groupId: string,
+	navigate: (to: string, options: { replace: boolean; state: { forget: string } }) => unknown,
+) {
+	navigate('/welcome', { replace: true, state: { forget: groupId } });
+}
+
 /** Reads `#k=…` (participant) and `#o=…` (organizer) keys from a link's fragment. */
 export function readKeysFromHash(hash: string): { participantToken?: string; adminToken?: string } {
 	const params = new URLSearchParams(hash.replace(/^#/, ''));

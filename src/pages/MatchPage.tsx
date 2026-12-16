@@ -32,8 +32,9 @@ export function MatchPage() {
 	const [tab, setTab] = useState<Tab>('wishlist');
 	const [open, setOpen] = useState<WishItem | null>(null);
 
-	if (me.data && !me.data.drawn) return <Navigate to={`/g/${groupId}`} replace />;
-	if (me.data && !me.data.profile.revealedAt) return <Navigate to={`/g/${groupId}/reveal`} replace />;
+	if (me.data && !me.isFetching && !me.data.drawn) return <Navigate to={`/g/${groupId}`} replace />;
+	if (me.data && !me.isFetching && !me.data.profile.revealedAt)
+		return <Navigate to={`/g/${groupId}/reveal`} replace />;
 	const error = me.error ?? group.error ?? match.error;
 	if (error) return <ErrorState error={error} onRetry={() => match.refetch()} />;
 	if (!me.data || !group.data || !match.data) return <LoadingState />;
@@ -103,7 +104,7 @@ export function MatchPage() {
 						<Typography
 							variant="overline"
 							component="h3"
-							sx={{ color: color.gold, mb: 1.5, display: 'block' }}
+							sx={{ color: color.goldLight, mb: 1.5, display: 'block' }}
 						>
 							{t('match.progress')}
 						</Typography>
@@ -208,7 +209,7 @@ function Portrait({ groupId, name, photo }: { groupId: string; name: string; pho
 function Meta({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	return (
 		<Typography variant="body2" component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-			<Box component="span" sx={{ color: color.gold, display: 'inline-flex' }}>
+			<Box component="span" sx={{ color: color.goldLight, display: 'inline-flex' }}>
 				{icon}
 			</Box>
 			{children}

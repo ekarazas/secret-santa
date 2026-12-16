@@ -10,21 +10,28 @@ import {
 	Typography,
 } from '@mui/material';
 import { ArrowRight, Link2, Plus } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState, type SubmitEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { Flourish, Wordmark } from '../components/Brand';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { Snowfall } from '../components/Snowfall';
 import { useI18n } from '../i18n';
 import { Village } from '../illustrations/Village';
-import { groupIdFromLink, useSessions } from '../lib/session';
+import { forgetGroup, groupIdFromLink, useSessions } from '../lib/session';
 import { color, layout } from '../theme/tokens';
 
 export function WelcomePage() {
 	const { t } = useI18n();
 	const navigate = useNavigate();
 	const sessions = useSessions();
+	const location = useLocation();
 	const [joinOpen, setJoinOpen] = useState(false);
+
+	// Arriving from "Forget this group" or a deleted group: forget it now that its screens are gone.
+	const forget = (location.state as { forget?: string } | null)?.forget;
+	useEffect(() => {
+		if (forget) forgetGroup(forget);
+	}, [forget]);
 	const current = sessions.current ? sessions.groups[sessions.current] : undefined;
 	const year =
 		new Date().getMonth() === 11 && new Date().getDate() > 26
@@ -62,7 +69,7 @@ export function WelcomePage() {
 				}}
 			>
 				<Box sx={{ animation: 'fadeUp 700ms var(--motion-ease) both' }}>
-					<Typography variant="overline" component="p" sx={{ color: color.gold, mb: 1.5 }}>
+					<Typography variant="overline" component="p" sx={{ color: color.goldLight, mb: 1.5 }}>
 						{t('welcome.eyebrow', { year })}
 					</Typography>
 					<Typography variant="h1" component="h1" sx={{ mb: 2 }}>
@@ -132,7 +139,7 @@ function JoinDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const [value, setValue] = useState('');
 	const [error, setError] = useState(false);
 
-	const submit = (event: FormEvent) => {
+	const submit = (event: SubmitEvent) => {
 		event.preventDefault();
 		const groupId = groupIdFromLink(value);
 		if (!groupId) {

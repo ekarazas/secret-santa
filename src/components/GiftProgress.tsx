@@ -72,15 +72,15 @@ export function GiftProgressPicker({
 								borderRadius: `${radius.pill}px`,
 								fontSize: 13.5,
 								fontWeight: 500,
-								border: `1px solid ${checked ? color.terracotta : color.line}`,
+								border: `1px solid ${checked ? color.action : color.line}`,
 								backgroundColor: checked
-									? color.terracotta
+									? color.action
 									: index < current
 										? 'rgba(240,220,196,0.05)'
 										: 'transparent',
 								color: checked ? color.ivory : index < current ? color.text : color.textSecondary,
 								transition: `all ${motion.base} ${motion.ease}`,
-								'&:hover': { borderColor: checked ? color.terracotta : color.lineStrong },
+								'&:hover': { borderColor: checked ? color.action : color.lineStrong },
 							}}
 						>
 							{t(`giftStatus.${step}`)}

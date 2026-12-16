@@ -14,7 +14,7 @@ import {
 	useTheme,
 } from '@mui/material';
 import { ImagePlus, Plus, Trash2 } from 'lucide-react';
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { LIMITS, type Currency } from '../../shared/limits';
 import { wishItemSchema, type WishItem } from '../../shared/schemas';
 import { useGroup, useMe, useUpdateProfile, useUploadImage } from '../api/hooks';
@@ -243,7 +243,7 @@ function WishDialog({ groupId, currency, item, onClose, onSave, onDelete }: Wish
 		}
 	};
 
-	const submit = async (event: FormEvent) => {
+	const submit = async (event: SubmitEvent) => {
 		event.preventDefault();
 		const priceValue = price.trim() === '' ? null : Number(price.replace(',', '.'));
 		const nextErrors: Record<string, string> = {};
@@ -319,7 +319,7 @@ function WishDialog({ groupId, currency, item, onClose, onSave, onDelete }: Wish
 										display: 'grid',
 										placeItems: 'center',
 										backgroundColor: 'rgba(20,38,38,0.6)',
-										color: color.gold,
+										color: color.goldLight,
 									}}
 								>
 									<CircularProgress size={28} />

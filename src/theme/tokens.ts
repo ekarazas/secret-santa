@@ -18,8 +18,10 @@ export const color = {
 	sage: '#48605A',
 
 	terracotta: '#A34F3D',
-	terracottaHover: '#B25B47',
-	terracottaPressed: '#8E4433',
+	/** Terracotta behind ivory text (buttons, badges): a touch deeper, for at least 4.5:1 contrast. */
+	action: '#954637',
+	actionHover: '#8A4134',
+	actionPressed: '#7D3A2F',
 	/** Terracotta that reads on dark backgrounds (text, icons, errors). */
 	terracottaLight: '#D98B72',
 

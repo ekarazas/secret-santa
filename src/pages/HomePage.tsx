@@ -91,7 +91,7 @@ export function HomePage() {
 							<GiftBox />
 						</Box>
 						<Box sx={{ flex: 1, width: '100%' }}>
-							<Typography variant="overline" component="p" sx={{ color: color.gold }}>
+							<Typography variant="overline" component="p" sx={{ color: color.goldLight }}>
 								{t('home.matchTitle')}
 							</Typography>
 							<Typography variant="h3" component="h2" sx={{ mt: 0.5, mb: 2.5 }}>
@@ -112,7 +112,7 @@ export function HomePage() {
 						onClick={() => navigate(`/g/${groupId}/match`)}
 						sx={{ width: '100%', display: 'block', textAlign: 'left', borderRadius: `${radius.md}px` }}
 					>
-						<Typography variant="overline" component="p" sx={{ color: color.gold, mb: 2 }}>
+						<Typography variant="overline" component="p" sx={{ color: color.goldLight, mb: 2 }}>
 							{t('home.shoppingFor')}
 						</Typography>
 						<Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
@@ -224,7 +224,7 @@ function Countdown({ target }: { target: Date }) {
 				textAlign: 'center',
 			}}
 		>
-			<Typography variant="overline" component="p" sx={{ color: color.gold, mb: 1.5 }}>
+			<Typography variant="overline" component="p" sx={{ color: color.goldLight, mb: 1.5 }}>
 				{t('home.countdown')}
 			</Typography>
 			{done ? (
@@ -281,7 +281,7 @@ function Fact({
 				color="text.secondary"
 				sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}
 			>
-				<Box component="span" sx={{ color: color.gold, display: 'inline-flex' }}>
+				<Box component="span" sx={{ color: color.goldLight, display: 'inline-flex' }}>
 					{icon}
 				</Box>
 				{label}
@@ -351,7 +351,7 @@ function LinkRow({
 								width: 9,
 								height: 9,
 								borderRadius: '50%',
-								backgroundColor: color.terracotta,
+								backgroundColor: color.action,
 								border: `2px solid ${color.bg}`,
 							}}
 						/>

@@ -160,7 +160,7 @@ export function Section({
 					sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: description ? 0.5 : 2 }}
 				>
 					{title && (
-						<Typography variant="overline" component="h2" sx={{ color: color.gold }}>
+						<Typography variant="overline" component="h2" sx={{ color: color.goldLight }}>
 							{title}
 						</Typography>
 					)}
@@ -207,7 +207,7 @@ export function Surface({
 export function LoadingState({ label, minHeight = '50vh' }: { label?: string; minHeight?: number | string }) {
 	const { t } = useI18n();
 	return (
-		<Box role="status" sx={{ minHeight, display: 'grid', placeItems: 'center', color: color.gold }}>
+		<Box role="status" sx={{ minHeight, display: 'grid', placeItems: 'center', color: color.goldLight }}>
 			<Stack spacing={2} sx={{ alignItems: 'center' }}>
 				<CircularProgress size={28} thickness={3} />
 				<Typography variant="body2" color="text.secondary">
@@ -337,7 +337,7 @@ export function ConfirmDialog({
 					variant="contained"
 					onClick={onConfirm}
 					disabled={busy || confirmDisabled}
-					sx={destructive ? { backgroundColor: color.terracottaPressed } : undefined}
+					sx={destructive ? { backgroundColor: color.actionPressed } : undefined}
 				>
 					{busy ? <CircularProgress size={20} /> : confirmLabel}
 				</Button>

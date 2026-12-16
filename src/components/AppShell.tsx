@@ -6,12 +6,12 @@ import { ApiError } from '../api/client';
 import { useGroup, useMe } from '../api/hooks';
 import { useI18n, type MessageKey } from '../i18n';
 import { OrnamentIllustration } from '../illustrations/Figurines';
-import { clearParticipantToken } from '../lib/session';
+import { clearParticipantToken, leaveAndForgetGroup } from '../lib/session';
 import { useGroupContext } from '../pages/GroupRoot';
 import { color, layout, motion, radius } from '../theme/tokens';
 import { Wordmark } from './Brand';
 import { useToast } from './Toast';
-import { EmptyState, LoadingState, PersonAvatar } from './ui';
+import { EmptyState, ErrorState, LoadingState, PersonAvatar } from './ui';
 
 interface NavItem {
 	to: string;
@@ -32,6 +32,14 @@ export function AppShell() {
 	const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | undefined)?.wide);
 
 	if (me.error instanceof ApiError && me.error.status === 401) return <LinkInvalid />;
+	if (me.error instanceof ApiError && me.error.status === 404) return <GroupGone />;
+	if (me.error) {
+		return (
+			<Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', px: 3 }}>
+				<ErrorState error={me.error} onRetry={() => me.refetch()} />
+			</Box>
+		);
+	}
 	if (me.isPending) return <LoadingState minHeight="100dvh" />;
 
 	const unread = (me.data?.unread.withRecipient ?? 0) + (me.data?.unread.withSanta ?? 0);
@@ -141,6 +149,12 @@ export function AppShell() {
 				</Box>
 			</Box>
 
+			{/* Wide screens: empty space as wide as the sidebar, so the content column sits in the middle. */}
+			<Box
+				aria-hidden="true"
+				sx={{ display: { xs: 'none', lg: 'block' }, width: layout.sidebar, flexShrink: 0 }}
+			/>
+
 			{/* Phone bottom navigation. */}
 			<Box
 				component="nav"
@@ -177,7 +191,7 @@ function NavIcon({ item }: { item: NavItem }) {
 			max={9}
 			sx={{
 				'& .MuiBadge-badge': {
-					backgroundColor: color.terracotta,
+					backgroundColor: color.action,
 					color: color.ivory,
 					fontSize: 10,
 					minWidth: 17,
@@ -217,7 +231,7 @@ function BottomLink({ item, label }: { item: NavItem; label: string }) {
 					width: 20,
 					height: 2,
 					borderRadius: 2,
-					backgroundColor: color.terracotta,
+					backgroundColor: color.action,
 					transform: 'scaleX(0)',
 					transition: `transform ${motion.base} ${motion.ease}`,
 				},
@@ -236,6 +250,7 @@ function SidebarLink({ item, label }: { item: NavItem; label: string }) {
 			component={NavLink}
 			to={item.to}
 			end={item.end}
+			aria-label={item.badge ? `${label} (${item.badge})` : undefined}
 			sx={{
 				justifyContent: 'flex-start',
 				gap: 1.75,
@@ -309,6 +324,32 @@ function LinkInvalid(): ReactNode {
 						}}
 					>
 						{t('linkInvalid.action')}
+					</Button>
+				}
+			/>
+		</Box>
+	);
+}
+
+/** The group was deleted by its organizer (or expired): say so and let this device forget it. */
+function GroupGone(): ReactNode {
+	const { groupId } = useGroupContext();
+	const { t } = useI18n();
+	const navigate = useNavigate();
+	return (
+		<Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', px: 3 }}>
+			<EmptyState
+				illustration={<OrnamentIllustration />}
+				title={t('notFound.title')}
+				body={t('errors.not_found')}
+				action={
+					<Button
+						variant="contained"
+						onClick={() => {
+							leaveAndForgetGroup(groupId, navigate);
+						}}
+					>
+						{t('notFound.action')}
 					</Button>
 				}
 			/>

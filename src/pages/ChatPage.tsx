@@ -42,8 +42,8 @@ export function ChatPage() {
 	}, [count]);
 
 	if (!thread) return <Navigate to={`/g/${groupId}/messages`} replace />;
-	if (me.data && !me.data.drawn) return <Navigate to={`/g/${groupId}/messages`} replace />;
-	if (me.data && thread === 'withRecipient' && !me.data.profile.revealedAt) {
+	if (me.data && !me.isFetching && !me.data.drawn) return <Navigate to={`/g/${groupId}/messages`} replace />;
+	if (me.data && !me.isFetching && thread === 'withRecipient' && !me.data.profile.revealedAt) {
 		return <Navigate to={`/g/${groupId}/reveal`} replace />;
 	}
 	if (me.isPending || messages.isPending) return <LoadingState />;
@@ -174,7 +174,7 @@ function Bubble({ message, label, time }: { message: ChatMessage; label: string 
 					<Typography
 						variant="caption"
 						component="p"
-						sx={{ color: mine ? color.goldLight : color.terracottaLight, mb: 0.25 }}
+						sx={{ color: mine ? color.ivory : color.goldLight, fontWeight: 600, mb: 0.25 }}
 					>
 						{label}
 					</Typography>
@@ -185,7 +185,7 @@ function Bubble({ message, label, time }: { message: ChatMessage; label: string 
 				<Typography
 					variant="caption"
 					component="p"
-					sx={{ textAlign: 'right', color: 'rgba(240,220,196,0.55)', mt: 0.25, fontSize: 11 }}
+					sx={{ textAlign: 'right', color: mine ? color.ivory : color.textSecondary, mt: 0.25, fontSize: 11 }}
 				>
 					{time}
 				</Typography>

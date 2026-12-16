@@ -133,7 +133,7 @@ export function FamilyPage() {
 											<Box
 												component="span"
 												title={t('common.organizer')}
-												sx={{ color: color.gold, display: 'inline-flex' }}
+												sx={{ color: color.goldLight, display: 'inline-flex' }}
 											>
 												<Crown size={15} aria-label={t('common.organizer')} />
 											</Box>
@@ -193,7 +193,7 @@ function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: s
 				color="text.secondary"
 				sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
 			>
-				<Box component="span" sx={{ color: color.gold, display: 'inline-flex' }}>
+				<Box component="span" sx={{ color: color.goldLight, display: 'inline-flex' }}>
 					{icon}
 				</Box>
 				{label}

@@ -1,6 +1,6 @@
 import { Box, CircularProgress, IconButton, InputBase } from '@mui/material';
 import { ArrowUp } from 'lucide-react';
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { LIMITS } from '../../shared/limits';
 import { color, motion, radius } from '../theme/tokens';
 
@@ -23,7 +23,7 @@ export function MessageInput({
 	const [text, setText] = useState('');
 	const canSend = text.trim().length > 0 && !busy;
 
-	const submit = async (event?: FormEvent) => {
+	const submit = async (event?: SubmitEvent) => {
 		event?.preventDefault();
 		if (!canSend) return;
 		try {
@@ -84,9 +84,9 @@ export function MessageInput({
 					width: 40,
 					height: 40,
 					flexShrink: 0,
-					backgroundColor: color.terracotta,
+					backgroundColor: color.action,
 					color: color.ivory,
-					'&:hover': { backgroundColor: color.terracottaHover },
+					'&:hover': { backgroundColor: color.actionHover },
 					'&.Mui-disabled': { backgroundColor: 'rgba(163,79,61,0.3)', color: 'rgba(240,220,196,0.5)' },
 				}}
 			>

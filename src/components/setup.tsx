@@ -190,7 +190,7 @@ export function PeopleEditor({
 	return (
 		<Box>
 			<Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, mb: 2 }}>
-				{people.map((person) => (
+				{people.map((person, index) => (
 					<Box
 						component="li"
 						key={person.key}
@@ -211,7 +211,7 @@ export function PeopleEditor({
 							<Box
 								component="input"
 								value={person.name}
-								aria-label={t('create.personPlaceholder')}
+								aria-label={`${t('create.personPlaceholder')} ${index + 1}`}
 								maxLength={LIMITS.nameLength}
 								onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
 									onChange(
@@ -266,7 +266,7 @@ export function PeopleEditor({
 						slotProps={{
 							htmlInput: {
 								maxLength: LIMITS.nameLength,
-								'aria-label': t('create.personPlaceholder'),
+								'aria-label': t('create.newPerson'),
 								enterKeyHint: 'enter',
 							},
 						}}
