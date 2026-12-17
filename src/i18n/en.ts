@@ -104,6 +104,11 @@ export const en = {
 			'Your name will be linked to this device. You’ll get a personal link for your other devices in your profile.',
 		confirm: 'Yes, that’s me',
 		allJoined: 'Everyone has joined. If your name is taken by mistake, ask the organizer to reset it.',
+		takenTitle: '{name} has already joined',
+		takenBody:
+			'If this is you but the app no longer recognises you (for example, on another phone or in another browser), ask the organizer to reset your link. Then you can pick your name again.',
+		takenOrganizer: 'Organizer: {name}',
+		gotIt: 'Got it',
 		organizerOnly: 'You organise this group but aren’t taking part.',
 		manage: 'Manage group',
 	},

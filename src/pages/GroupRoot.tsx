@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router';
-import { useGroup } from '../api/hooks';
+import { useGroup, useRestoreKeys } from '../api/hooks';
+import { LoadingState } from '../components/ui';
 import {
 	readKeysFromHash,
 	saveGroupSession,
@@ -32,6 +33,9 @@ export function GroupRoot() {
 	const navigate = useNavigate();
 	const session = useGroupSession(groupId);
 	const group = useGroup(groupId);
+	// The browser may have cleared its storage since the last visit: ask for the backup first.
+	const needsRestore = !location.hash && !session?.participantToken && !session?.adminToken;
+	const restore = useRestoreKeys(groupId, needsRestore);
 
 	useLayoutEffect(() => {
 		if (!location.hash) return;
@@ -49,6 +53,8 @@ export function GroupRoot() {
 	useEffect(() => {
 		if (title && session && session.title !== title) saveGroupSession(groupId, { title });
 	}, [groupId, session, title]);
+
+	if (needsRestore && restore.isPending && restore.fetchStatus !== 'idle') return <LoadingState minHeight="100dvh" />;
 
 	return (
 		<GroupContext.Provider value={{ groupId, session }}>

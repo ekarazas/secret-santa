@@ -45,6 +45,12 @@ export interface ClaimResponse {
 	token: string;
 }
 
+/** Keys this browser's backup cookies hold for the group, once the server has checked them. */
+export interface RestoreKeysResponse {
+	participantToken: string | null;
+	adminToken: string | null;
+}
+
 export interface MyProfile {
 	photo: string | null;
 	wishlist: Wishlist;

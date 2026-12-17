@@ -39,7 +39,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 			headers,
 			body,
 			signal: options.signal,
-			credentials: 'omit',
+			// Same-origin only: lets the server keep its backup copy of the key in an HttpOnly cookie.
+			credentials: 'same-origin',
 			cache: 'no-store',
 		});
 	} catch (error) {

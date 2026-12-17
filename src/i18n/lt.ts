@@ -105,6 +105,11 @@ export const lt: Messages = {
 		confirm: 'Taip, tai aš',
 		allJoined:
 			'Visi jau prisijungė. Jei tavo vardą kažkas pasirinko per klaidą, paprašyk organizatoriaus jį atstatyti.',
+		takenTitle: '{name} jau prisijungė',
+		takenBody:
+			'Jei tai tu, bet programėlė tavęs nebeatpažįsta (pavyzdžiui, atidarei kitame telefone ar kitoje naršyklėje), paprašyk organizatoriaus atstatyti tavo nuorodą. Tada vėl galėsi pasirinkti savo vardą.',
+		takenOrganizer: 'Organizatorius: {name}',
+		gotIt: 'Supratau',
 		organizerOnly: 'Tu organizuoji šią grupę, bet pats nedalyvauji.',
 		manage: 'Tvarkyti grupę',
 	},

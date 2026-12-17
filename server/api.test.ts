@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { RETENTION_DAYS_AFTER_EVENT } from '../shared/limits';
 import type { CreateGroupInput } from '../shared/schemas';
 import type {
 	AdminGroupResponse,
@@ -8,6 +9,7 @@ import type {
 	MatchResponse,
 	MeResponse,
 	MessagesResponse,
+	RestoreKeysResponse,
 } from '../shared/types';
 import { handleApi, purgeExpiredGroups } from './api';
 import { memoryStore, type KeyValueStore } from './kv';
@@ -18,9 +20,10 @@ let now: Date;
 async function call(
 	method: string,
 	path: string,
-	options: { body?: unknown; token?: string; raw?: Uint8Array<ArrayBuffer> } = {},
+	options: { body?: unknown; token?: string; raw?: Uint8Array<ArrayBuffer>; cookie?: string } = {},
 ) {
 	const headers: Record<string, string> = {};
+	if (options.cookie) headers.cookie = options.cookie;
 	if (options.body !== undefined) headers['content-type'] = 'application/json';
 	if (options.raw) headers['content-type'] = 'image/webp';
 	if (options.token) headers.authorization = `Bearer ${options.token}`;
@@ -467,6 +470,54 @@ describe('organizer tools', () => {
 		expect((await call('GET', `/api/groups/${groupId}/me`, { token: tokens.get('Ieva') })).status).toBe(401);
 		const again = await call('POST', `/api/groups/${groupId}/claim`, { body: { participantId: ieva.id } });
 		expect(again.status).toBe(201);
+	});
+
+	it('keeps a backup of the key in a cookie only the group’s API can read', async () => {
+		const { groupId } = await createGroup();
+		const group = (await call('GET', `/api/groups/${groupId}`)).body as GroupResponse;
+		const claim = await call('POST', `/api/groups/${groupId}/claim`, {
+			body: { participantId: group.participants[0].id },
+		});
+		const token = (claim.body as ClaimResponse).token;
+		const [cookie] = claim.headers.getSetCookie();
+		expect(cookie).toContain(`ss_p=${token};`);
+		expect(cookie).toContain(`Path=/api/groups/${groupId};`);
+		expect(cookie).toMatch(/HttpOnly; Secure; SameSite=Strict/);
+		// Lives until the group is deleted, some weeks after the event (from 1 Dec noon to 24 Dec + retention).
+		expect(cookie).toContain(`Max-Age=${(23 + RETENTION_DAYS_AFTER_EVENT) * 24 * 60 * 60 - 12 * 60 * 60};`);
+
+		// People who joined before the backup existed get it the next time they open the app.
+		const me = await call('GET', `/api/groups/${groupId}/me`, { token });
+		expect(me.headers.getSetCookie()[0]).toContain(`ss_p=${token};`);
+	});
+
+	it('gives back the keys of a browser that lost its storage, once they are checked', async () => {
+		const { groupId, adminToken } = await createGroup();
+		const { group, tokens } = await joinAll(groupId);
+
+		const restored = await call('GET', `/api/groups/${groupId}/keys`, {
+			cookie: `ss_p=${tokens.get('Ieva')}; ss_o=${adminToken}`,
+		});
+		expect(restored.body as RestoreKeysResponse).toEqual({ participantToken: tokens.get('Ieva'), adminToken });
+		expect(restored.headers.getSetCookie()).toEqual([]);
+
+		const nothing = await call('GET', `/api/groups/${groupId}/keys`);
+		expect(nothing.body as RestoreKeysResponse).toEqual({ participantToken: null, adminToken: null });
+
+		// After the organizer resets the link, the old key stops working and its cookie is removed.
+		const ieva = group.participants.find((participant) => participant.name === 'Ieva')!;
+		await call('POST', `/api/groups/${groupId}/admin/reset-link`, {
+			token: adminToken,
+			body: { participantId: ieva.id },
+		});
+		const stale = await call('GET', `/api/groups/${groupId}/keys`, {
+			cookie: `ss_p=${tokens.get('Ieva')}; ss_o=forged-organizer-key-1234567890`,
+		});
+		expect(stale.body as RestoreKeysResponse).toEqual({ participantToken: null, adminToken: null });
+		expect(stale.headers.getSetCookie()).toEqual([
+			`ss_p=; Max-Age=0; Path=/api/groups/${groupId}; HttpOnly; Secure; SameSite=Strict`,
+			`ss_o=; Max-Age=0; Path=/api/groups/${groupId}; HttpOnly; Secure; SameSite=Strict`,
+		]);
 	});
 
 	it('deletes everything when the group is deleted or expires', async () => {

@@ -28,8 +28,10 @@ const JSON_HEADERS = {
 	'Cache-Control': 'no-store',
 } as const;
 
-export function json(body: unknown, status = 200): Response {
-	return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+export function json(body: unknown, status = 200, cookies: string[] = []): Response {
+	const headers = new Headers(JSON_HEADERS);
+	cookies.forEach((cookie) => headers.append('Set-Cookie', cookie));
+	return new Response(JSON.stringify(body), { status, headers });
 }
 
 export function noContent(): Response {
@@ -111,4 +113,35 @@ export function bearerToken(request: Request): string {
 	const match = /^Bearer ([A-Za-z0-9_.-]{1,200})$/.exec(header);
 	if (!match) throw new HttpError(401, 'unauthorized', 'This link is not valid.');
 	return match[1];
+}
+
+/**
+ * A backup copy of a person's key, kept by the browser in an HttpOnly cookie. Browsers clear a
+ * site's localStorage on their own (Safari after 7 days without a visit, in-app browsers whenever
+ * they like), but keep cookies the server set. Scoped to the group's API path, unreadable by scripts.
+ */
+export type KeyCookie = 'participant' | 'organizer';
+
+const COOKIE_NAMES: Record<KeyCookie, string> = { participant: 'ss_p', organizer: 'ss_o' };
+const MAX_COOKIE_AGE_SECONDS = 400 * 24 * 60 * 60;
+
+export function keyCookie(kind: KeyCookie, groupId: string, token: string | null, expiresAt?: Date, now = new Date()) {
+	const attributes = `Path=/api/groups/${groupId}; HttpOnly; Secure; SameSite=Strict`;
+	if (!token || !expiresAt) return `${COOKIE_NAMES[kind]}=; Max-Age=0; ${attributes}`;
+	const seconds = Math.floor((expiresAt.getTime() - now.getTime()) / 1000);
+	const maxAge = Math.min(Math.max(seconds, 0), MAX_COOKIE_AGE_SECONDS);
+	return `${COOKIE_NAMES[kind]}=${token}; Max-Age=${maxAge}; ${attributes}`;
+}
+
+/** Reads a key cookie, or null when it is missing or malformed. */
+export function readKeyCookie(request: Request, kind: KeyCookie): string | null {
+	const name = COOKIE_NAMES[kind];
+	for (const part of (request.headers.get('cookie') ?? '').split(';')) {
+		const [key, ...value] = part.trim().split('=');
+		if (key === name) {
+			const token = value.join('=');
+			return /^[A-Za-z0-9_.-]{1,200}$/.test(token) ? token : null;
+		}
+	}
+	return null;
 }

@@ -1,4 +1,14 @@
-import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
+import {
+	Box,
+	Button,
+	ButtonBase,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	Stack,
+	Typography,
+} from '@mui/material';
 import { Check, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -25,6 +35,8 @@ export function JoinPage() {
 	const claim = useClaim(groupId);
 	const location = useLocation();
 	const [selected, setSelected] = useState<string | null>(params.get('p'));
+	// A name someone already picked: explain how to get back in instead of doing nothing.
+	const [takenId, setTakenId] = useState<string | null>(null);
 	// Someone opening an invite link first sees a welcome with the village and a Start button.
 	// Coming from inside the app (pasted link, "Pick my name") goes straight to the names.
 	const state = location.state as { skipIntro?: boolean; dropKey?: boolean } | null;
@@ -45,6 +57,8 @@ export function JoinPage() {
 	const takenMeanwhile = !!person?.joined && !claim.isPending;
 	const takenError = takenMeanwhile ? new ApiError(409, 'already_claimed', '') : null;
 	const allJoined = participants.every((participant) => participant.joined);
+	const taken = participants.find((participant) => participant.id === takenId);
+	const organizer = participants.find((participant) => participant.organizer);
 
 	if (!started) {
 		return (
@@ -160,8 +174,9 @@ export function JoinPage() {
 					{participants.map((participant) => (
 						<li key={participant.id}>
 							<ButtonBase
-								disabled={participant.joined}
-								onClick={() => setSelected(participant.id)}
+								onClick={() =>
+									participant.joined ? setTakenId(participant.id) : setSelected(participant.id)
+								}
 								sx={{
 									width: '100%',
 									display: 'flex',
@@ -177,7 +192,11 @@ export function JoinPage() {
 									transition: `background-color ${motion.base} ${motion.ease}, transform ${motion.fast} ${motion.ease}`,
 									'&:hover': { backgroundColor: color.surfaceHigh },
 									'&:active': { transform: 'scale(0.99)' },
-									'&.Mui-disabled': { opacity: 0.55, backgroundColor: 'transparent' },
+									...(participant.joined && {
+										opacity: 0.6,
+										backgroundColor: 'transparent',
+										'&:hover': { opacity: 0.8 },
+									}),
 								}}
 							>
 								<PersonAvatar
@@ -234,6 +253,23 @@ export function JoinPage() {
 				error={claim.error ?? takenError}
 				confirmDisabled={takenMeanwhile}
 			/>
+
+			<Dialog open={!!taken} onClose={() => setTakenId(null)} fullWidth maxWidth="xs">
+				<DialogTitle>{taken ? t('join.takenTitle', { name: taken.name }) : ''}</DialogTitle>
+				<DialogContent>
+					<Typography color="text.secondary">{t('join.takenBody')}</Typography>
+					{organizer && (
+						<Typography sx={{ mt: 2, fontWeight: 500 }}>
+							{t('join.takenOrganizer', { name: organizer.name })}
+						</Typography>
+					)}
+				</DialogContent>
+				<DialogActions>
+					<Button variant="contained" onClick={() => setTakenId(null)}>
+						{t('join.gotIt')}
+					</Button>
+				</DialogActions>
+			</Dialog>
 		</Box>
 	);
 }

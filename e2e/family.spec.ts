@@ -30,8 +30,31 @@ test.describe('joining', () => {
 		await second.getByRole('button', { name: 'Yes, that’s me' }).click();
 		await expect(second.getByText(/Someone has already picked this name/)).toBeVisible();
 		await second.getByRole('button', { name: 'Cancel' }).click();
-		await expect(second.getByRole('button', { name: /^Jonas/ })).toBeDisabled();
 		await expect(second.getByRole('button', { name: /^Jonas/ })).toContainText('Joined');
+
+		// Tapping a taken name explains how to get back in.
+		await second.getByRole('button', { name: /^Jonas/ }).click();
+		const help = second.getByRole('dialog', { name: 'Jonas has already joined' });
+		await expect(help).toContainText('ask the organizer to reset your link');
+		await help.getByRole('button', { name: 'Got it' }).click();
+		await expect(help).toBeHidden();
+	});
+
+	test('someone whose browser cleared its storage gets back in by opening the invite again', async ({
+		browser,
+		request,
+	}) => {
+		const group = await createGroup(request);
+		const page = await openAs(browser, group, { path: `/g/${group.groupId}/join` });
+		await page.getByRole('button', { name: 'Start' }).click();
+		await page.getByRole('button', { name: /^Rūta/ }).click();
+		await page.getByRole('button', { name: 'Yes, that’s me' }).click();
+		await expect(page.getByRole('heading', { name: 'Hi, Rūta!' })).toBeVisible();
+
+		// What Safari does after a week away, or what an in-app browser does at will.
+		await page.evaluate(() => localStorage.removeItem('secret-santa:sessions:v1'));
+		await page.goto(`/g/${group.groupId}/join`);
+		await expect(page.getByRole('heading', { name: 'Hi, Rūta!' })).toBeVisible();
 	});
 
 	test('someone who already joined is sent home instead of the name list', async ({ browser, request }) => {

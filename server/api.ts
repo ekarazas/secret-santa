@@ -27,8 +27,20 @@ import type {
 	MeResponse,
 	MessagesResponse,
 	MyProfile,
+	RestoreKeysResponse,
 } from '../shared/types';
-import { bearerToken, errorResponse, HttpError, image, json, noContent, readBody, readImage } from './http';
+import {
+	bearerToken,
+	errorResponse,
+	HttpError,
+	image,
+	json,
+	keyCookie,
+	noContent,
+	readBody,
+	readImage,
+	readKeyCookie,
+} from './http';
 import type { KeyValueStore } from './kv';
 import { hashSecret, isValidId, newId, newSecret, secretMatches, secureRandomInt } from './security';
 
@@ -160,6 +172,8 @@ class Api {
 				return this.getGroup(groupId);
 			case 'POST claim':
 				return this.claim(request, groupId);
+			case 'GET keys':
+				return this.restoreKeys(request, groupId);
 			case 'GET me':
 				return this.getMe(request, groupId);
 			case 'PATCH me/profile':
@@ -217,7 +231,10 @@ class Api {
 		await this.store.setJSON(keys.group(groupId), group, { onlyIfNew: true });
 
 		const participantToken = organizerId ? await this.createClaim(groupId, organizerId) : null;
-		return json({ groupId, adminToken, participantToken } satisfies CreateGroupResponse, 201);
+		return json({ groupId, adminToken, participantToken } satisfies CreateGroupResponse, 201, [
+			this.keyCookie('organizer', group, adminToken),
+			...(participantToken ? [this.keyCookie('participant', group, participantToken)] : []),
+		]);
 	}
 
 	private async getGroup(groupId: string): Promise<Response> {
@@ -241,7 +258,27 @@ class Api {
 		if (!token) {
 			throw new HttpError(409, 'already_claimed', 'Someone has already picked this name.');
 		}
-		return json({ token } satisfies ClaimResponse, 201);
+		return json({ token } satisfies ClaimResponse, 201, [this.keyCookie('participant', group, token)]);
+	}
+
+	/**
+	 * Gives back the keys this browser's backup cookies hold, once they are checked. Lets someone
+	 * whose browser cleared its storage open the invite link again and carry on, without the
+	 * organizer resetting their link. Cookies that no longer work are removed.
+	 */
+	private async restoreKeys(request: Request, groupId: string): Promise<Response> {
+		const group = await this.loadGroup(groupId);
+		const savedParticipant = readKeyCookie(request, 'participant');
+		const savedAdmin = readKeyCookie(request, 'organizer');
+		const participantToken =
+			savedParticipant && (await this.participantFor(group, savedParticipant)) ? savedParticipant : null;
+		const adminToken = savedAdmin && secretMatches(savedAdmin, group.adminTokenHash) ? savedAdmin : null;
+
+		const cookies = [
+			...(savedParticipant && !participantToken ? [this.keyCookie('participant', group, null)] : []),
+			...(savedAdmin && !adminToken ? [this.keyCookie('organizer', group, null)] : []),
+		];
+		return json({ participantToken, adminToken } satisfies RestoreKeysResponse, 200, cookies);
 	}
 
 	private async getImage(groupId: string, owner: string, imageName: string): Promise<Response> {
@@ -271,14 +308,19 @@ class Api {
 			]);
 		}
 
-		return json({
-			id: me.id,
-			name: me.name,
-			organizer: group.organizerId === me.id,
-			drawn: assignments !== null,
-			profile,
-			unread,
-		} satisfies MeResponse);
+		// Also keeps the backup cookie, so people who joined before it existed get one too.
+		return json(
+			{
+				id: me.id,
+				name: me.name,
+				organizer: group.organizerId === me.id,
+				drawn: assignments !== null,
+				profile,
+				unread,
+			} satisfies MeResponse,
+			200,
+			[this.keyCookie('participant', group, bearerToken(request))],
+		);
 	}
 
 	private async updateProfile(request: Request, groupId: string): Promise<Response> {
@@ -415,15 +457,19 @@ class Api {
 			this.participantsView(group),
 			this.loadAssignments(groupId),
 		]);
-		return json({
-			event: group.event,
-			drawn: assignments !== null,
-			drawnAt: assignments?.drawnAt ?? null,
-			expiresAt: group.expiresAt,
-			participants,
-			exclusions: group.exclusions,
-			previous: group.previous,
-		} satisfies AdminGroupResponse);
+		return json(
+			{
+				event: group.event,
+				drawn: assignments !== null,
+				drawnAt: assignments?.drawnAt ?? null,
+				expiresAt: group.expiresAt,
+				participants,
+				exclusions: group.exclusions,
+				previous: group.previous,
+			} satisfies AdminGroupResponse,
+			200,
+			[this.keyCookie('organizer', group, bearerToken(request))],
+		);
 	}
 
 	private async updateEvent(request: Request, groupId: string): Promise<Response> {
@@ -664,15 +710,24 @@ class Api {
 	}
 
 	private async authenticateParticipant(request: Request, group: StoredGroup) {
-		const token = bearerToken(request);
-		const separator = token.indexOf('.');
-		if (separator < 1) throw unauthorized();
-		const participant = group.participants.find((candidate) => candidate.id === token.slice(0, separator));
+		const participant = await this.participantFor(group, bearerToken(request));
 		if (!participant) throw unauthorized();
-
-		const claim = await this.store.getJSON<StoredClaim>(keys.claim(group.id, participant.id));
-		if (!claim || !secretMatches(token.slice(separator + 1), claim.tokenHash)) throw unauthorized();
 		return participant;
+	}
+
+	/** The person a participant key belongs to, or null when the key is not (or no longer) valid. */
+	private async participantFor(group: StoredGroup, token: string) {
+		const separator = token.indexOf('.');
+		if (separator < 1) return null;
+		const participant = group.participants.find((candidate) => candidate.id === token.slice(0, separator));
+		if (!participant) return null;
+		const claim = await this.store.getJSON<StoredClaim>(keys.claim(group.id, participant.id));
+		if (!claim || !secretMatches(token.slice(separator + 1), claim.tokenHash)) return null;
+		return participant;
+	}
+
+	private keyCookie(kind: 'participant' | 'organizer', group: StoredGroup, token: string | null): string {
+		return keyCookie(kind, group.id, token, new Date(group.expiresAt), this.now());
 	}
 
 	private authenticateAdmin(request: Request, group: StoredGroup): void {

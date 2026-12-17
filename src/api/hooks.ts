@@ -12,8 +12,9 @@ import type {
 	MeResponse,
 	MessagesResponse,
 	MyProfile,
+	RestoreKeysResponse,
 } from '../../shared/types';
-import { useGroupSession } from '../lib/session';
+import { saveGroupSession, useGroupSession } from '../lib/session';
 import { apiRequest } from './client';
 
 export const queryKeys = {
@@ -22,6 +23,8 @@ export const queryKeys = {
 	match: (groupId: string) => ['group', groupId, 'match'] as const,
 	messages: (groupId: string) => ['group', groupId, 'messages'] as const,
 	admin: (groupId: string) => ['group', groupId, 'admin'] as const,
+	// Outside ['group', …], so refreshing the group never asks for the keys again.
+	restoreKeys: (groupId: string) => ['restoreKeys', groupId] as const,
 };
 
 const base = (groupId: string) => `/groups/${groupId}`;
@@ -32,6 +35,29 @@ export function useGroup(groupId: string) {
 	return useQuery({
 		queryKey: queryKeys.group(groupId),
 		queryFn: ({ signal }) => apiRequest<GroupResponse>(base(groupId), { signal }),
+	});
+}
+
+/**
+ * Brings back this browser's keys for the group from the server's backup cookie, when its own
+ * storage lost them. Runs at most once per visit: after that, the person picks their name as usual.
+ */
+export function useRestoreKeys(groupId: string, enabled: boolean) {
+	return useQuery({
+		queryKey: queryKeys.restoreKeys(groupId),
+		queryFn: async ({ signal }) => {
+			const keys = await apiRequest<RestoreKeysResponse>(`${base(groupId)}/keys`, { signal });
+			const restored = {
+				...(keys.participantToken && { participantToken: keys.participantToken }),
+				...(keys.adminToken && { adminToken: keys.adminToken }),
+			};
+			if (Object.keys(restored).length) saveGroupSession(groupId, restored);
+			return keys;
+		},
+		enabled,
+		staleTime: Infinity,
+		gcTime: Infinity,
+		retry: false,
 	});
 }
 
